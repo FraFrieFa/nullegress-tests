@@ -1,0 +1,8 @@
+node_modules
+crm/.db
+crm/.run
+crm/download
+gateway-e2e.png
+results-gateway.json
+gateway/.data
+crm/app

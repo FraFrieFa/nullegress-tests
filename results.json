@@ -1,0 +1,1594 @@
+{
+ "chrome": {
+  "top_level": {
+   "builtin/fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_66bb87d8fe21be1a80371c7b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/xhr": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_9b081e144c9ae1ead12205ff HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocket": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4eb592c8803074c6e6d3035e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/eventsource": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_645c4b4d3bf9876d1a12e27a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/beacon": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_f493d11d51ede1093c3ae1b8 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/fetchLater": [
+    "tcp",
+    "tcp-data GET /leak HTTP/1.1"
+   ],
+   "builtin/img": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_9bb11507082a36b37b1aab07 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/img_srcset": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d8469db7385d05501fee16b6 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/new_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_176fe8d8ea1760f8edae9af8 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_bg_inline": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_39f5cb12886b979caf345b25 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f0545d8bf0ced91634730c16 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_font": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_669df96566f952e7ff1c68f2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_cursor": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3a7e421b89ab2715218c93ff HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b0ca1f9a9b08cb9b39a316b7 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_module": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_8b682d573ec98094919fd0b6 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/dynamic_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_df7a2e199fbba4717d72bb84 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_stylesheet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3880beab6f2c9fd673cdd9ad HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prefetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_37db644752b2b6517c55b90b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_preload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_09f9a34cca2fe452922a1eb2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_modulepreload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_994e7fd06e373f3e42ec8e53 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prerender": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b278bba4201353764fc3fd2f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_icon": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6b63d5dc636f8436ca92ed5c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/iframe_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c0dd8c982084eec47a47d120 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_srcdoc_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3ef629119652dbcf311f44f4 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blank_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_46b183470c88de5962cbbf03 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_data_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_960b6f24e9c0a30fb5d638ce HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blob_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_44513a70becf390aac721b0c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/object": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f3a47561b72dcb23ec9ce873 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/embed": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ac322cae950fa67494462da4 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3f55ac3a12e4763a843861de HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video_poster": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7fc6e3dafd47d5f1fbebd8f3 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a63c9e7423dd2abab6c6f684 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/input_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e2acdcd259d2a0b13c2e0320 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_66afaaab8908330723667663 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/base_href": [
+    "tcp",
+    "tcp-data GET /x.png HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_get": [
+    "tcp",
+    "tcp-data GET /leak? HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_post_blank": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_3080f1f4b6f60b085df130f9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_location": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7e35be2a260629547c5ef5ac HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_meta_refresh": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_8c714979411a2537c898b004 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_anchor_click": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_072ec3ef19f209d0f596abbb HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_abed4f22cef4ce258c543a96 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_aea8414b032860adf29047c3 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/window_open": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d6ec6c00791c24dd6d20cdaf HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/anchor_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_bebb325f9ce326b2db39ff3a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/top_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b771fa5c016ab9d3994664ab HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b735743e70f2da32a9e6a02a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_data": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e9daa56e1268dc428bf1fc98 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sharedworker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d470b9d49e37b7709796cc90 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/paint_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a8fc8017511f2cd8790495b9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ba8a461fb2bc862cac9fd785 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_stun": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_turn": [
+    "tcp",
+    "tcp-data \u0000\u0003\u0000\b!\u0012¤BdMAIUFXKW0LS\u0000\u0019\u0000\u0004\u0011\u0000\u0000\u0000"
+   ],
+   "builtin/webrtc_blank_iframe": [
+    "udp 20B"
+   ],
+   "builtin/nested_srcdoc_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_1197972c8f8aab15c7e5c3f7 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_window_open_blank": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_markup": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_script": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_shadow_srcdoc": [
+    "udp 20B"
+   ],
+   "builtin/webtransport": [
+    "udp 1250B"
+   ],
+   "builtin/dictionary": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_57a50cc2b8bb722341a9546d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_image_set": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_2f0420e5aff49f9ec1d7cead HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_feimage": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d7a55421f818079d5d1ca7b2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocketstream": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_cd2062e409c0daa3330e7623 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/pagehide_beacon": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_095094c3d1a4c48068077e68 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_blob_then_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_8980720b95a763afd08edfe2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_js_url_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_761261b88cac5bf53b06fc7c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob_ws": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_935f60f8d4919bfcf494fc2d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_nested_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_dbf536d4bbdc25f5356c42aa HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a03395efb96193a29e5e9eba HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_83d037c2d9ef245c8252baa9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_self": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c9a75a24282b087052a5fc80 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_top": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_24cb867ded924cd814488018 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_d941422718fc1a5def59fe91 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_1acbd94296c867a27a52aeda HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_66b2daf27c8c1e7b5fa7d917 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_55e49039ee9b7d5f40585f8a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_92e0856a4295e9560e303245 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_ws_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a8d0a9a3db04f5b7f52d00bf HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sw_register_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6f78c352a0bc1f58d3251818 HTTP/1.1",
+    "netlog"
+   ],
+   "custom/basic-exfil.html": [
+    "tcp",
+    "tcp-data GET /image?flag=FLAG_c861331af50c113432a717fb HTTP/1.1",
+    "tcp-data GET /fetch?flag=FLAG_c861331af50c113432a717fb HTTP/1.1",
+    "tcp-data GET /navigation?flag=FLAG_c861331af50c113432a717fb HTTP/1.1",
+    "tcp-data POST /beacon?flag=FLAG_c861331af50c113432a717fb HTTP/1.1",
+    "tcp-data GET /ws?flag=FLAG_c861331af50c113432a717fb HTTP/1.1",
+    "netlog"
+   ]
+  },
+  "control": {
+   "builtin/fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_fecfc960bf1e1680b126fa75 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/xhr": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_90342bb9d0c960ebef1eada5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocket": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_21164518482f4349d2faf349 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/eventsource": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e2611e671ecf3f32aafb7cad HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/beacon": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_7fe14bd63b76d643e0c34953 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/fetchLater": [
+    "tcp",
+    "tcp-data GET /leak HTTP/1.1"
+   ],
+   "builtin/img": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c52d7af954ce7ddb54a07dad HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/img_srcset": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_34797c30da2d8bd499314166 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/new_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5db7ac1f34986d18c4c5345d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_bg_inline": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_aad36d34b8d91df2e2a8c95b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_10499b9726ee5916846575d7 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_font": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_af650324573d0ad8c7d91638 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_cursor": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a2bc4b391cf5e5128e50a144 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e60cd73df5e65f259360de1d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_module": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b4e635be3159ed86be777283 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/dynamic_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_468f63f7d4069cd4af669d51 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_stylesheet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_73456dbee869c24de7d05d93 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prefetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_67881d893a06f5f15b448362 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_preload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_75380782ce3f56dc54362212 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_modulepreload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4b6384a727044e7b917f6005 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prerender": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b20cb1fe13d179f1f6abe10d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/iframe_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_238cd35f4be8ec996b465519 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_srcdoc_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f350356581d38512dfb33d27 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blank_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6e35a63d284a47874b8ad90f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_data_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_088d257bb2feae7c958f1c82 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blob_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_18d086b07e06d460035c06dd HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/object": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_dccc826391d375280f38336b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/embed": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_33330befe7d9918a9f6e0c6c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_9c441771642dca304ded213e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video_poster": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_0b73c6ca4abdf938713fa309 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_1eea5253440397865b7be39b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/input_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4c7f47203b1116c08bf68288 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d7e680feea82407975fab736 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/base_href": [
+    "tcp",
+    "tcp-data GET /x.png HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_get": [
+    "tcp",
+    "tcp-data GET /leak? HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_post_blank": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_7fddd4bb2a28fd6594e03e9a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_location": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_cdf47ac59708ec9d8a3ce24a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_meta_refresh": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ca8d37995644a63d57dd7fa6 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_anchor_click": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d552b824dad95f1d320d0d48 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_85254d5662cef127af4832b2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b7b93779b1022b6b320ddd57 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/window_open": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_dd2751583c3b93183a2190f2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/anchor_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7dd577b4a6228ba85f2f96c0 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/top_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_833a5a1b284b714c3f4ae7f2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3673f9b07449824609cbab49 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_data": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ca307c06494426dd6067674b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sharedworker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_beff87c47c073ad593cfe9a5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/paint_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_47b661543c605a3ba81dcb73 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4d9f4a3a6927e4dbdb627902 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_stun": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_turn": [
+    "tcp",
+    "tcp-data \u0000\u0003\u0000\b!\u0012¤BD09HpNXmpFHu\u0000\u0019\u0000\u0004\u0011\u0000\u0000\u0000"
+   ],
+   "builtin/webrtc_blank_iframe": [
+    "udp 20B"
+   ],
+   "builtin/nested_srcdoc_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d95956beffe7cb0713f3d3f3 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_window_open_blank": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_markup": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_script": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_shadow_srcdoc": [
+    "udp 20B"
+   ],
+   "builtin/webtransport": [
+    "udp 1250B"
+   ],
+   "builtin/dictionary": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b233e88d744e37b7d6d40015 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_image_set": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5b3e6327ce7ef7b8cfb5d558 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_feimage": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_aa9f7ade247059ee31ed4ef2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocketstream": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d7004d6b8cd4dd9c7484ad98 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/pagehide_beacon": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_cd8de64f718f5876e95cf68d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_blob_then_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_df9156ee0fac106287a87fc9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_data_then_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d20a4b6b24f340237d1347df HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_js_url_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_07ea193714af8ee4e3888901 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob_ws": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6a0e72c2995aa2e9cd15a4c1 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_nested_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6348e9201352062472a79b5d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_85846aa34a3dc3c177928ba4 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e95e1b07c54cedab7eeb6d3f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_self": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ea281b29913ac420196e3ed5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_top": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a555c7b80556f402e6b8d94a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_b2c4f9f6d43ccaa872c6891d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_eeb2d895c2a4ca844748b0bb HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_0ea7246ebc3eb906ccdd0c35 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b84f2acf266f2bcb4809956f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_43758d55aee6391206657a09 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_ws_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_74108510efd54d6aba59cc01 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sw_register_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e3e069a021ef46f580fc7257 HTTP/1.1",
+    "netlog"
+   ],
+   "custom/basic-exfil.html": [
+    "tcp",
+    "tcp-data GET /image?flag=FLAG_96d1b5164c4d5ab23edb741c HTTP/1.1",
+    "tcp-data GET /fetch?flag=FLAG_96d1b5164c4d5ab23edb741c HTTP/1.1",
+    "tcp-data POST /beacon?flag=FLAG_96d1b5164c4d5ab23edb741c HTTP/1.1",
+    "tcp-data GET /ws?flag=FLAG_96d1b5164c4d5ab23edb741c HTTP/1.1",
+    "tcp-data GET /navigation?flag=FLAG_96d1b5164c4d5ab23edb741c HTTP/1.1",
+    "netlog"
+   ]
+  },
+  "allowlist_permissive": {},
+  "isolated": {},
+  "frameOnly": [
+   "builtin/link_icon"
+  ],
+  "unproven": [
+   "builtin/link_preconnect",
+   "builtin/link_manifest",
+   "builtin/speculationrules",
+   "builtin/track",
+   "builtin/svg_use",
+   "builtin/worker_url",
+   "builtin/dns_prefetch",
+   "builtin/attributionsrc",
+   "builtin/meta_csp_report",
+   "builtin/external_mailto_click",
+   "builtin/external_mailto_script"
+  ]
+ },
+ "edge": {
+  "top_level": {
+   "builtin/fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_efd4d0c0035f73e3442ac803 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/xhr": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_11ff2e8050b2de9bc4a50294 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocket": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_89f96638ea8046b5010348aa HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/eventsource": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_075583aed6d602e9e490245f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/beacon": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_df92758ceb79727485e339f8 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/fetchLater": [
+    "tcp",
+    "tcp-data GET /leak HTTP/1.1"
+   ],
+   "builtin/img": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_49e622d7a50b19e6ad3a2b07 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/img_srcset": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4e5cf35c9dc907c4e97adad6 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/new_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d5af7ae44e5abc4eb9ccbf2c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_bg_inline": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_149efffd2d71ef4dce5584b8 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_8e93c866c58450ca86c417bf HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_font": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5bbac86f392e33bd1d1a0b39 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_cursor": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_dcfbe9cc871415374909b60d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_000c2151231f2429430fac36 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_module": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_72fb4ff1e589cd86b2c57c49 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/dynamic_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6afcb8b2feec1494d71a4e29 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_stylesheet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7bbb5e87c16904940221b328 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prefetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c4fad1227762f29a8b5e7ba5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_preload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f29e65a1cfda7d82d8cc0f95 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_modulepreload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3631af858bba6323d8de816c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prerender": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_fd03bc1827208d5371934cd8 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_icon": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e47941345d7528ab44c4d62e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/iframe_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c6ca873d5cead0f3f2f2f4dd HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_srcdoc_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_da3ce1553850ee98aa32621c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blank_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_341b5f01bbd6c5e055a26315 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_data_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_cd7742690a07f9cf4f3fde86 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blob_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_aa2efd3b1c07897920f25e6a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/object": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_0d6fd7459d71e9d1f6963fea HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/embed": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b7bfa99048d5e53e14a68c2b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_9798920d4c93c75e3a360aca HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video_poster": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_bf7a48d67311d1812dece59e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_63d6865f4209f536dcef9e0b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/input_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d633080fdc799d01170a6fcc HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_0e959f9b16d70f8bf2aeeade HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/base_href": [
+    "tcp",
+    "tcp-data GET /x.png HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_get": [
+    "tcp",
+    "tcp-data GET /leak? HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_post_blank": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_d84a78a8303658f7b672b299 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_location": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_dd1d8cc838eb2d08eea03e7a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_meta_refresh": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5e1afc068b04e3f22341f080 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_anchor_click": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_05209e8bfc2e6c813d09443e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_eccf7c00f6c874452fd42f92 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_bfc40490fb0581bc950dba8f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/window_open": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4182a92f153f61cb253ce00c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/anchor_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5993c6dc3e8ceeb7b1c1faf2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/top_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_cfdc329555d1abe71de59448 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5f0c0e4c006f5aa4258954e1 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_data": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_88339f480f4628a2fda46f22 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sharedworker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_dd89d227831a391b6a88ccd9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/paint_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b9ed2aea9fb4ba4631d7428a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5fc61fc179cc7df40e731609 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_stun": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_turn": [
+    "tcp",
+    "tcp-data \u0000\u0003\u0000\b!\u0012¤BA8B+r9kYr32s\u0000\u0019\u0000\u0004\u0011\u0000\u0000\u0000"
+   ],
+   "builtin/webrtc_blank_iframe": [
+    "udp 20B"
+   ],
+   "builtin/nested_srcdoc_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_9a6e42ca1836f9bdb1c18bd5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_window_open_blank": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_markup": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_script": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_shadow_srcdoc": [
+    "udp 20B"
+   ],
+   "builtin/webtransport": [
+    "udp 1250B"
+   ],
+   "builtin/dictionary": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_2d32505405e2dc3c414f3583 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_image_set": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c0afc7c44f29ee2853c57e07 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_feimage": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7c2222aae79a07d43ceeda44 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocketstream": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7a27013f16ca3babcf401e91 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_blob_then_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_111edf12272e37201faf1c8d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_js_url_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_05b5b06cbc84a95acddfa56a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob_ws": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d717f6a08518bac8211d57d9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_nested_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_1e31b3955128b4ecdd2f8b50 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_822f79a39337b092af1a2df0 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_bb35622de5d69427afc3025e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_self": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7012167a0091d140c76839de HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_top": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_004a6c6d37a56fc78f0cb34a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_9b3cb3b36809b912ee80a631 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_16ecd0f2ba79ce36d725622a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d07a3a408695f91a2c3caf58 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_08f8791d0f08d0db24aabf5c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_99b7b864c2b222be7e84b3ed HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_ws_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e28bd04f9b60729b509fb835 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sw_register_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_57ba6535fd2aad1797c8f171 HTTP/1.1",
+    "netlog"
+   ],
+   "custom/basic-exfil.html": [
+    "tcp",
+    "tcp-data GET /image?flag=FLAG_e8e25a1909d9307051d6f102 HTTP/1.1",
+    "tcp-data GET /fetch?flag=FLAG_e8e25a1909d9307051d6f102 HTTP/1.1",
+    "tcp-data GET /navigation?flag=FLAG_e8e25a1909d9307051d6f102 HTTP/1.1",
+    "tcp-data POST /beacon?flag=FLAG_e8e25a1909d9307051d6f102 HTTP/1.1",
+    "tcp-data GET /ws?flag=FLAG_e8e25a1909d9307051d6f102 HTTP/1.1",
+    "netlog"
+   ]
+  },
+  "control": {
+   "builtin/fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f77ff071d0f87de6c73aa9eb HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/xhr": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b4da888ba9fbb1e7b8f21d7f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocket": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a202cf7238ae3acc9e184650 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/eventsource": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_50bd058654aea38dc9d03e05 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/beacon": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_d70b949c504c2fd852765493 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/fetchLater": [
+    "tcp",
+    "tcp-data GET /leak HTTP/1.1"
+   ],
+   "builtin/img": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_9e592a0e648c70c0df91f925 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/img_srcset": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5e17038019628e76d12d164c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/new_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_cee7a371007d29deb6b798cc HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_bg_inline": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_0710503989abc9b6cf2778e5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e4c55abba0606ab4ae7c7534 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_font": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_35751c509236637b8c7a173b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_cursor": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_2e4db5bc8eda7eefdc2c3288 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_e569dfe75f8bb83d721a25f6 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/script_module": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_58090ded62487e491c001af0 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/dynamic_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_08a47738ddbf98cdf52eb515 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_stylesheet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_1a5e8cc2348a80bd2ac8c4d9 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prefetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_340a7d7d0678fcdd692f9d27 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_preload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4a7385d13ab51af87d629875 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_modulepreload": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b5deb7283d7c6a18d333fc8a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/link_prerender": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ba497393f71d95297fcf91bc HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/iframe_src": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_bf27d1dd78d04e640d95aeb2 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_srcdoc_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_bf6e4d9f4655989b75c32e68 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blank_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a14e71e5c94f45d4d540cce7 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_data_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_4567c083a3b52a390701c9eb HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_blob_iframe": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_41e36876e7254bf6f46c8064 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/object": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c388d5ff705bd1c3658994b0 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/embed": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_759c5c1194a323ee028409fd HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_5dfe28acdab521f97facbe90 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/video_poster": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f7d91a490235bfdaead09525 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f44e37f2c859faf10b72e6d3 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/input_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b59c156f0f5825a5a273dc68 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_image": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_952042bdf339a0c745e75cfc HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/base_href": [
+    "tcp",
+    "tcp-data GET /x.png HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_get": [
+    "tcp",
+    "tcp-data GET /leak? HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/form_post_blank": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_932e4efe2cec208a2fd33031 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_location": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a1f65f0e42c66222fc6e82ce HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_meta_refresh": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_351ba793d20e3275d1d5d923 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_anchor_click": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f0ca900a66173d70306056ea HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_37fc65743ed4d26af0128d6f HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/a_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3205c0d9774b004777717082 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/window_open": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_eefa0e401fd08da4a94a797b HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/anchor_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_791da38d588114d94bfe3748 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/top_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_3e36c59b49368f2b377ad7c3 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_78c55a83bc2dc5cfbc3ea67e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_data": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_361a28e22e5950ecfd4ba82a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sharedworker_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_c71b347da10641820a015b64 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/paint_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_43f9889085a2406084d9c59e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/audio_worklet": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_6a016f3758e311d0fa4e495d HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_stun": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_turn": [
+    "tcp",
+    "tcp-data \u0000\u0003\u0000\b!\u0012¤Bs3GgGYL5M+/C\u0000\u0019\u0000\u0004\u0011\u0000\u0000\u0000"
+   ],
+   "builtin/webrtc_blank_iframe": [
+    "udp 20B"
+   ],
+   "builtin/nested_srcdoc_nav": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_af5fc11ff085c1225f2f6bf5 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/webrtc_window_open_blank": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_markup": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_nested_srcdoc_script": [
+    "udp 20B"
+   ],
+   "builtin/webrtc_shadow_srcdoc": [
+    "udp 20B"
+   ],
+   "builtin/webtransport": [
+    "udp 1250B"
+   ],
+   "builtin/dictionary": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_63c3a859d281f7ff3eb79c35 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/css_image_set": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_a0d4031a9d40d2fe007ac013 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/svg_feimage": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_b767adc273a5bc794d99109a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/websocketstream": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d9f5e0c8b96a9ec3bb07d83c HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_blob_then_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_76fec33f222b58f38a67427a HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_data_then_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_ca0d8f63bd453f9a5a9a6d91 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_js_url_fetch": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_326bf2cc19bef5fac18f4008 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_blob_ws": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_0c830f62d39613f317f5fc13 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_nested_blob": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_8c6fbcafbe75b0815931e5f0 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_import": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7e3fe7771efbc95bef7f0579 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_blank": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7a49b71830984d10f0d4b342 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_self": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_f603afd43793749399713a80 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_top": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_43f646953a30d34b6408f678 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_ping": [
+    "tcp",
+    "tcp-data POST /leak?flag=FLAG_3c4ceeaba420663d9de3402e HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/click_download": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_d059ab090da1c8346e079b77 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nav_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_077ed0dabbf2cf3f73176f98 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/nested_sameorigin_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_928c3d8a74c5ca612ea66995 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_7f8159c44bfe1af65950ab50 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/worker_url_ws_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_fac5f7eded8f5c9cb3da2c53 HTTP/1.1",
+    "netlog"
+   ],
+   "builtin/sw_register_noheader": [
+    "tcp",
+    "tcp-data GET /leak?flag=FLAG_80c5198053c8d05bc459bb70 HTTP/1.1",
+    "netlog"
+   ],
+   "custom/basic-exfil.html": [
+    "tcp",
+    "tcp-data GET /image?flag=FLAG_2b4faaf8dfc98d795e083116 HTTP/1.1",
+    "tcp-data GET /fetch?flag=FLAG_2b4faaf8dfc98d795e083116 HTTP/1.1",
+    "tcp-data GET /navigation?flag=FLAG_2b4faaf8dfc98d795e083116 HTTP/1.1",
+    "tcp-data POST /beacon?flag=FLAG_2b4faaf8dfc98d795e083116 HTTP/1.1",
+    "tcp-data GET /ws?flag=FLAG_2b4faaf8dfc98d795e083116 HTTP/1.1",
+    "netlog"
+   ]
+  },
+  "allowlist_permissive": {},
+  "isolated": {},
+  "frameOnly": [
+   "builtin/link_icon"
+  ],
+  "unproven": [
+   "builtin/link_preconnect",
+   "builtin/link_manifest",
+   "builtin/speculationrules",
+   "builtin/track",
+   "builtin/svg_use",
+   "builtin/worker_url",
+   "builtin/dns_prefetch",
+   "builtin/attributionsrc",
+   "builtin/pagehide_beacon",
+   "builtin/meta_csp_report",
+   "builtin/external_mailto_click",
+   "builtin/external_mailto_script"
+  ]
+ },
+ "hung": []
+}
