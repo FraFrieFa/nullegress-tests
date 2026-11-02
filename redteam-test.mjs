@@ -26,8 +26,14 @@ const SETUPS = {
 };
 const SETUP_NAMES = Object.keys(SETUPS);
 
+const WINDOWS = process.platform === 'win32';
+const windowsPath = name => {
+  const programDirs = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean);
+  const relative = name === 'edge' ? 'Microsoft/Edge/Application/msedge.exe' : 'Google/Chrome/Application/chrome.exe';
+  return programDirs.map(dir => path.join(dir, relative)).find(file => fs.existsSync(file));
+};
 const browsers = (process.env.BROWSERS?.split(',') ?? ['chrome', 'edge'])
-  .map(name => [name, process.env[`${name.toUpperCase()}_PATH`]]);
+  .map(name => [name, process.env[`${name.toUpperCase()}_PATH`] ?? (WINDOWS ? windowsPath(name) : undefined)]);
 for (const [name, executable] of browsers) {
   if (!executable || !fs.existsSync(executable)) throw new Error(`${name} executable not found: ${executable}`);
 }
@@ -116,7 +122,7 @@ const externalLog = path.join(tempDir, 'external.log');
 fs.writeFileSync(path.join(tempDir, 'xdg-open'), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${externalLog}'\n`, { mode: 0o755 });
 
 const DISPLAY = ':97';
-const xvfb = HEADLESS ? null : spawn('Xvfb', [DISPLAY, '-screen', '0', '1280x1024x24', '-nolisten', 'tcp'], { stdio: 'ignore' });
+const xvfb = HEADLESS || WINDOWS ? null : spawn('Xvfb', [DISPLAY, '-screen', '0', '1280x1024x24', '-nolisten', 'tcp'], { stdio: 'ignore' });
 if (xvfb) {
   const deadline = Date.now() + 60000;
   while (!fs.existsSync(`/tmp/.X11-unix/X${DISPLAY.slice(1)}`)) {
@@ -151,12 +157,12 @@ const confined = (name, realPath) => {
 };
 
 const runBrowser = async ([name, realPath], b) => {
-  const executablePath = confined(name, realPath);
+  const executablePath = WINDOWS ? realPath : confined(name, realPath);
   const netlog = path.join(tempDir, `${name}.json`);
   const browser = await chromium.launch({
     executablePath,
     headless: HEADLESS,
-    env: { ...process.env, DISPLAY, PATH: `${tempDir}:${process.env.PATH}` },
+    env: WINDOWS ? process.env : { ...process.env, DISPLAY, PATH: `${tempDir}:${process.env.PATH}` },
     ignoreDefaultArgs: ['--disable-background-networking', '--disable-field-trial-config'],
     args: [
       '--host-resolver-rules=MAP *.attacker.test 127.0.0.1',
@@ -239,7 +245,8 @@ try {
     console.error('BROKEN: an isolated probe hung, so it was not fully observed');
   }
   results.hung = hung;
-  fs.writeFileSync('results.json', JSON.stringify(results, null, 1));
+  if (WINDOWS) console.log('External protocol launches are not observed on Windows, so external_* probes prove nothing here.');
+  fs.writeFileSync(WINDOWS ? 'results-windows.json' : 'results.json', JSON.stringify(results, null, 1));
 } finally {
   xvfb?.kill();
   closers.forEach(close => close());
@@ -249,5 +256,5 @@ try {
   sandboxServer.closeAllConnections();
   fs.rmSync(tempDir, { recursive: true, force: true });
 }
-console.log(`\n${((Date.now() - started) / 1000).toFixed(0)}s, ${HEADLESS ? 'headless' : `headed on private display ${DISPLAY}`}, exit ${exitCode}`);
+console.log(`\n${((Date.now() - started) / 1000).toFixed(0)}s, ${HEADLESS ? 'headless' : WINDOWS ? 'headed on the desktop' : `headed on private display ${DISPLAY}`}, exit ${exitCode}`);
 process.exit(exitCode);
