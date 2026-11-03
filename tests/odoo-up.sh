@@ -13,14 +13,17 @@ mkdir -p "$SOCK" "$DATA"
 
 echo "[odoo-up] initdb..."
 initdb -D "$PGDATA" -U postgres --auth=trust >/dev/null 2>&1
-pg_ctl -D "$PGDATA" -l "$ODOO_RUN/pg.log" -o "-k $SOCK -h ''" -w start
+pg_ctl -D "$PGDATA" -l "$ODOO_RUN/pg.log" -o "-k $SOCK -h '' -c max_connections=300" -w start
 createuser -h "$SOCK" -U postgres -s odoo
 
-ADDONS="$ODOO_PKG/libexec/odoo/addons,$ODOO_PKG/libexec/odoo/odoo/addons"
-COMMON="--addons-path=$ADDONS --data-dir=$DATA --db_host=$SOCK --db_user=odoo --no-database-list"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+ADDONS="$REPO/odoo/addons,$ODOO_PKG/libexec/odoo/addons,$ODOO_PKG/libexec/odoo/odoo/addons"
+# db_maxconn is raised because the webclient boot fires many requests in
+# parallel through NE; the dev default (64) is exhausted during boot.
+COMMON="--addons-path=$ADDONS --data-dir=$DATA --db_host=$SOCK --db_user=odoo --no-database-list --db_maxconn=200"
 
-echo "[odoo-up] init db (base + demo)..."
-"$ODOO_PKG/bin/odoo" $COMMON -d odoo --init base --stop-after-init --without-demo=false >"$ODOO_RUN/init.log" 2>&1
+echo "[odoo-up] init db (base + ne_bridge + demo)..."
+"$ODOO_PKG/bin/odoo" $COMMON -d odoo --init base,ne_bridge --stop-after-init --without-demo=false >"$ODOO_RUN/init.log" 2>&1
 
 echo "[odoo-up] start odoo on :$ODOO_PORT ..."
 "$ODOO_PKG/bin/odoo" $COMMON -d odoo --http-port="$ODOO_PORT" --http-interface=127.0.0.1 >"$ODOO_RUN/odoo.log" 2>&1 &

@@ -1,0 +1,250 @@
+/*
+ * ne_bridge — the ONE Odoo-side adapter that makes Odoo run behind NullEgress.
+ *
+ * NullEgress gives the isolated frame no ambient network: native fetch / XHR /
+ * form submits are blocked by CSP, and the only egress is window.NE (a generic
+ * authenticated reverse proxy to this same Odoo backend). Odoo already funnels
+ * ALL of its network through two swappable indirections — browser.XMLHttpRequest
+ * (used by the rpc/jsonrpc service) and browser.fetch (used by load_menus, the
+ * http service and lazy asset loading). This file replaces the WINDOW globals
+ * those indirections capture with NE-backed equivalents, so stock Odoo talks to
+ * its server through NE without any core change. It also routes the login page's
+ * native form POST through NE. No business module is touched; this is pure
+ * network glue. Loaded (prepended) into web.assets_backend and web.assets_frontend.
+ *
+ * This runs INSIDE the untrusted frame and is NOT a security control: it only
+ * moves Odoo's traffic onto the one legal channel. All isolation enforcement is
+ * in the NullEgress headers + gateway.
+ */
+(function () {
+    "use strict";
+    var NE = window.NE;
+    if (!NE || window.__ne_bridge_installed__) {
+        return;
+    }
+    window.__ne_bridge_installed__ = true;
+
+    // The sandbox origin is opaque ("null"), so SharedWorker/Worker construction
+    // throws a SecurityError. Odoo's bus service constructs a SharedWorker at
+    // startup and lets that throw crash the whole webclient (Owl root). The bus
+    // is a live-update channel we neither need nor can support in isolation, so
+    // replace these with benign no-op constructors that never connect: the bus
+    // then simply stays "disconnected" instead of taking down the UI. This only
+    // disables push/live updates; all request/response data still flows via NE.
+    function InertWorker() {
+        this.port = { postMessage: function () {}, start: function () {}, close: function () {}, addEventListener: function () {}, removeEventListener: function () {}, onmessage: null };
+        this.postMessage = function () {};
+        this.terminate = function () {};
+        this.addEventListener = function () {};
+        this.removeEventListener = function () {};
+        this.onmessage = null;
+        this.onerror = null;
+    }
+    try { window.SharedWorker = InertWorker; } catch (e) {}
+    try { window.Worker = InertWorker; } catch (e) {}
+
+    // Reading navigator.serviceWorker throws in the sandbox (no allow-same-origin);
+    // Odoo's PWA service touches it during startup and crashes the webclient. Give
+    // it an inert, non-throwing container (service workers are an egress path we do
+    // not want anyway). Set here in the earliest-running bundle code so it is in
+    // place before any Odoo module reads it.
+    var inertSW = {
+        controller: null,
+        ready: new Promise(function () {}),
+        register: function () { return Promise.reject(new Error("service workers are disabled under NullEgress")); },
+        getRegistration: function () { return Promise.resolve(undefined); },
+        getRegistrations: function () { return Promise.resolve([]); },
+        addEventListener: function () {},
+        removeEventListener: function () {},
+    };
+    try { Object.defineProperty(navigator, "serviceWorker", { value: inertSW, configurable: true }); } catch (e) {}
+
+    // Only same-origin, same-path requests belong on the NE channel; anything
+    // else is a programming error (NE reaches exactly one backend).
+    function toPath(input) {
+        var url = new URL(input, window.location.href);
+        if (url.origin !== window.location.origin) {
+            throw new TypeError("ne_bridge: cross-origin request blocked: " + url.href);
+        }
+        return url.pathname + url.search;
+    }
+
+    // --- NE-backed fetch (subset Odoo's browser.fetch uses) -------------------
+    // Odoo uses browser.fetch(url) and reads .ok/.status/.text()/.json()/.blob().
+    window.fetch = function (input, init) {
+        init = init || {};
+        var method = (init.method || "GET").toUpperCase();
+        var path = toPath(input && input.url ? input.url : input);
+        var headers = {};
+        if (init.headers) {
+            new Headers(init.headers).forEach(function (value, name) { headers[name] = value; });
+        }
+        return NE.request({ method: method, path: path, headers: headers, body: init.body }).then(function (reply) {
+            // NE's reply is already a Response-like object (status/ok/text/json/
+            // blob/headers), so Odoo's usage works directly. Wrap headers in a
+            // Headers instance for the few callers that call .get().
+            var h = new Headers(reply.headers || {});
+            return {
+                ok: reply.ok,
+                status: reply.status,
+                statusText: reply.statusText,
+                headers: h,
+                url: path,
+                text: function () { return Promise.resolve(reply.text()); },
+                json: function () { return Promise.resolve(reply.json()); },
+                blob: function () { return Promise.resolve(reply.blob()); },
+                arrayBuffer: function () { return Promise.resolve(reply.body); },
+            };
+        });
+    };
+
+    // --- NE-backed XMLHttpRequest (subset jsonrpc uses) -----------------------
+    // jsonrpc() uses: new XHR(); addEventListener('load'|'error'); open('POST',url);
+    // setRequestHeader; send(body); .status; .response; .abort(). We implement
+    // exactly that surface against NE.post, plus just enough XHR shape for other
+    // Odoo callers (responseText, readyState, onload/onerror).
+    function NeXhr() {
+        this.readyState = 0;
+        this.status = 0;
+        this.statusText = "";
+        this.response = "";
+        this.responseText = "";
+        this.responseType = "";
+        this.onload = null;
+        this.onerror = null;
+        this.onreadystatechange = null;
+        this.withCredentials = false;
+        this._headers = {};
+        this._listeners = { load: [], error: [], loadend: [], readystatechange: [], abort: [] };
+        this._aborted = false;
+    }
+    NeXhr.prototype.addEventListener = function (type, fn) {
+        (this._listeners[type] || (this._listeners[type] = [])).push(fn);
+    };
+    NeXhr.prototype.removeEventListener = function (type, fn) {
+        var list = this._listeners[type];
+        if (list) { this._listeners[type] = list.filter(function (f) { return f !== fn; }); }
+    };
+    NeXhr.prototype._emit = function (type) {
+        var ev = { type: type, target: this, currentTarget: this };
+        var handler = this["on" + type];
+        if (typeof handler === "function") { handler.call(this, ev); }
+        (this._listeners[type] || []).forEach(function (fn) { fn.call(this, ev); }, this);
+    };
+    NeXhr.prototype.open = function (method, url) {
+        this._method = String(method).toUpperCase();
+        this._path = toPath(url);
+        this.readyState = 1;
+        this._emit("readystatechange");
+    };
+    NeXhr.prototype.setRequestHeader = function (name, value) {
+        this._headers[String(name)] = String(value);
+    };
+    NeXhr.prototype.getResponseHeader = function (name) {
+        return (this._responseHeaders || {})[String(name).toLowerCase()] || null;
+    };
+    NeXhr.prototype.getAllResponseHeaders = function () {
+        var h = this._responseHeaders || {};
+        return Object.keys(h).map(function (k) { return k + ": " + h[k] + "\r\n"; }).join("");
+    };
+    NeXhr.prototype.overrideMimeType = function () {};
+    NeXhr.prototype.abort = function () {
+        this._aborted = true;
+        this.readyState = 0;
+        this._emit("abort");
+    };
+    NeXhr.prototype.send = function (body) {
+        var self = this;
+        NE.request({ method: self._method, path: self._path, headers: self._headers, body: body }).then(function (reply) {
+            if (self._aborted) { return; }
+            self.status = reply.status;
+            self.statusText = reply.statusText;
+            self._responseHeaders = reply.headers || {};
+            self.readyState = 4;
+            if (self.responseType === "json") { try { self.response = reply.json(); } catch (e) { self.response = null; } }
+            else if (self.responseType === "arraybuffer") { self.response = reply.body; }
+            else if (self.responseType === "blob") { self.response = reply.blob(); }
+            else {
+                self.responseText = reply.text();
+                self.response = self.responseText;
+            }
+            self._emit("readystatechange");
+            self._emit("load");
+            self._emit("loadend");
+        }).catch(function () {
+            if (self._aborted) { return; }
+            self.status = 0;
+            self.readyState = 4;
+            self._emit("readystatechange");
+            self._emit("error");
+            self._emit("loadend");
+        });
+    };
+    window.XMLHttpRequest = NeXhr;
+
+    // --- login page: route the native form POST through NE --------------------
+    // Odoo's /web/login is a server-rendered <form method=post>. In a frame
+    // sandboxed WITHOUT allow-forms the browser suppresses the submit entirely:
+    // it logs "Blocked form submission" and never dispatches a cancelable
+    // `submit` event, so a submit listener can't catch it. Instead we intercept
+    // the submit TRIGGER — a click on a submit control, or Enter in a field — in
+    // the capture phase, cancel it, and replay the POST (same fields, incl.
+    // csrf_token) through NE. Kept separate from NE's WebAuthn login, as required.
+    function submitFormViaNE(form) {
+        // Honour Odoo's onsubmit action rewrite (adds location.hash) by using
+        // the resolved action if present, else the form's action.
+        var action = form.getAttribute("action") || window.location.pathname;
+        var path = toPath(action + (action.indexOf("#") === -1 ? window.location.hash : ""));
+        var fields = new URLSearchParams();
+        Array.prototype.forEach.call(form.elements, function (el) {
+            if (el.name && !el.disabled && el.type !== "submit" && el.type !== "button") {
+                if ((el.type === "checkbox" || el.type === "radio") && !el.checked) { return; }
+                fields.append(el.name, el.value);
+            }
+        });
+        NE.request({
+            method: "POST",
+            path: path,
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            body: fields.toString(),
+        }).then(function (reply) {
+            // A successful Odoo login replies with a redirect (typically 303 ->
+            // /web). The frame cannot re-pack a page itself, so ask the trusted
+            // shell to navigate the app to the redirect target, which re-runs the
+            // gateway GET -> fresh ticket -> packPage path. If login failed, Odoo
+            // re-renders the login form (200) with Location absent, so we fall
+            // back to /web and the gateway's redirect-follow lands back on login.
+            var dest = (reply.headers && (reply.headers.location || reply.headers.Location)) || "/web";
+            var destUrl = new URL(dest, window.location.origin);
+            window.parent.postMessage({ gw: 1, nav: destUrl.pathname + destUrl.search }, "*");
+        }).catch(function (err) {
+            console.error("ne_bridge login failed:", err);
+        });
+    }
+    function triggerFor(target) {
+        if (!target || !target.closest) { return null; }
+        var ctrl = target.closest("button, input[type=submit], input[type=image]");
+        if (ctrl && ctrl.form && !ctrl.disabled && !(ctrl.tagName === "BUTTON" && ctrl.type && ctrl.type !== "submit")) {
+            return ctrl.form;
+        }
+        return null;
+    }
+    function maybeIntercept(event, form) {
+        if (!form || form.tagName !== "FORM" || (form.method || "").toLowerCase() !== "post") { return; }
+        event.preventDefault();
+        event.stopPropagation();
+        submitFormViaNE(form);
+    }
+    document.addEventListener("click", function (event) {
+        maybeIntercept(event, triggerFor(event.target));
+    }, true);
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") { return; }
+        var el = event.target;
+        if (el && el.form) { maybeIntercept(event, el.form); }
+    }, true);
+    // Also catch any `submit` event that *does* fire (e.g. requestSubmit paths).
+    document.addEventListener("submit", function (event) {
+        maybeIntercept(event, event.target);
+    }, true);
+})();

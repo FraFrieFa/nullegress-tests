@@ -116,7 +116,11 @@ const gwPost = (reqObj, extra = {}) => fetch(trusted('/s/demo/gw'), {
   check('spoof request is accepted (200)', spoof.status === 200);
   check('backend sees the real user, not the spoof', lastReq?.headers['x-gateway-user'] === 'test');
   check('blocked Host header never reaches the backend', lastReq && lastReq.headers.host === `127.0.0.1:${backendPort}`);
-  check('blocked Cookie header never reaches the backend', lastReq && lastReq.headers.cookie === undefined);
+  // The gateway maintains the backend session cookie in its own jar, so a Cookie
+  // header may legitimately be present — but it must NEVER carry the value the
+  // frame tried to inject. The security property is: the frame cannot set cookies
+  // on the backend request.
+  check('frame-supplied Cookie value never reaches the backend', lastReq && !String(lastReq.headers.cookie ?? '').includes('sid=stolen'));
 }
 
 // --- Response-header filtering out of the backend ---

@@ -34,6 +34,10 @@ const allowed = [`${ORIGIN}/`, `http://127.0.0.1:${SANDBOX}/`, `http://localhost
 const outside = [];
 const errors = [];
 page.on('pageerror', e => errors.push(`pageerror: ${e.message}`.slice(0, 200)));
+if (process.env.NE_DEBUG) {
+  page.on('console', m => console.log(`[console:${m.type()}] ${m.text()}`.slice(0, 300)));
+  page.on('framenavigated', f => console.log(`[framenav] ${f.url()}`.slice(0, 200)));
+}
 page.on('request', req => {
   const u = req.url();
   if (u.startsWith('data:') || u.startsWith('blob:') || u.startsWith('about:')) return;
@@ -63,17 +67,25 @@ try {
   await frame.locator('input[name="login"], #login').first().waitFor({ timeout: 45000 });
   console.log('Odoo login form rendered inside the sandbox');
 
-  // NOTE: Odoo's login is a native <form method=post>. NE's sandbox is
-  // allow-scripts only (no allow-forms), so the isolation BLOCKS the form POST
-  // by design. Odoo's post-login SPA uses XHR (which the frame-shim proxies), so
-  // full use would need login via Odoo's JSON-RPC through the shim. We fill the
-  // form to demonstrate it is interactive, but do not require the POST to land —
-  // the guarantee under test is "Odoo renders in isolation with zero egress".
-  try {
-    await frame.locator('input[name="login"], #login').first().fill('admin');
-    await frame.locator('input[name="password"], #password').first().fill('admin');
-    console.log('Odoo login form is interactive (native POST is intentionally blocked by the sandbox)');
-  } catch { /* form shape differs; not fatal */ }
+  // Log in to Odoo through the ne_bridge adapter: the native <form method=post>
+  // is blocked by the sandbox (no allow-forms), so ne_bridge intercepts the
+  // submit and replays it through window.NE. On success the gateway follows
+  // Odoo's redirect and the bridge rewrites the document to the backend page.
+  await frame.locator('input[name="login"], #login').first().fill('admin');
+  await frame.locator('input[name="password"], #password').first().fill('admin');
+  await frame.locator('button[type="submit"], button:has-text("Log in")').first().click();
+
+  // The real Odoo BACKEND must fully RENDER inside the isolation (proves
+  // ne_bridge routes Odoo's rpc/XHR + fetch through NE end to end). Require the
+  // navbar AND real app content to paint — not just the .o_web_client mount
+  // root, which exists even when the webclient crashes on boot.
+  await frame.locator('.o_main_navbar').first().waitFor({ timeout: 60000 });
+  await frame.locator('.o_menu_systray').first().waitFor({ timeout: 30000 });
+  // An actual action/view must be present (the default home action renders the
+  // Apps kanban). This fails if the webclient mounted but rendered nothing.
+  await frame.locator('.o_action_manager .o_action, .o_kanban_view, .o_list_view, .o_form_view').first().waitFor({ timeout: 30000 });
+  await page.waitForTimeout(1500);
+  console.log('Odoo BACKEND fully rendered inside the sandbox (navbar + action, logged in via ne_bridge, zero egress)');
 
   await page.screenshot({ path: process.env.SHOT ?? 'odoo-e2e.png' }).catch(() => {});
   // The isolation guarantee: nothing left the gateway origins.

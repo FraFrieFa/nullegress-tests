@@ -19,7 +19,11 @@ Browser
 Gateway page -> gateway server -> that service's machine only
 ```
 
-The gateway fetches the service's HTML, inlines its scripts and styles, adds the wrapper and sets the headers. The wrapper (`gateway/frame-shim.js`) sends `fetch`, `XMLHttpRequest`, dynamic scripts and images through the secure function, so the service mostly doesn't need changing. The wrapper is not a security control: all enforcement sits in the headers and the gateway.
+The gateway fetches the service's HTML, inlines its scripts and styles, adds the shim and sets the headers. The frame has **no ambient network**: native `fetch`/`XMLHttpRequest`/`WebSocket`/form submits are blocked by CSP (`connect-src 'none'`, `form-action 'none'`) and the empty connection-allowlist. The **only** egress is `window.NE` — a generic authenticated reverse proxy the frontend calls on purpose (`NE.get/post/put/patch/delete(path[, body])`). NE knows nothing about the application: the frame supplies a method, a same-machine path and a body; the gateway picks the destination host, attaches `x-gateway-user`, strips credential/hop-by-hop headers and forwards to the one backend. An authenticated user may do whatever that backend allows; NE enforces no per-record authorization (that stays in the backend). The shim is not a security control: all enforcement sits in the headers and the gateway.
+
+This is a deliberate **block-all + explicit-API** design rather than transparent interception. Runtime frontend integrity is impossible (a malicious frontend can mutate itself, act, and restore a clean DOM before any check, all inside its own context), so security rests entirely on egress containment — which a small, explicit channel serves far better than an open-ended emulation of the whole web platform. A compromised frontend is harmless because it cannot exfiltrate and holds only the user's own privileges.
+
+Collaborating backends opt in at their network chokepoint. For Odoo this is a single additive addon, `ne_bridge` (no core patch): it points Odoo's `browser.fetch`/`XMLHttpRequest` indirection at `window.NE`, routes the native login-form POST through NE, makes `SharedWorker`/`Worker`/`navigator.serviceWorker` inert (the bus/PWA can't run on the opaque sandbox origin), and drops one eager pre-bundle `fetch()` from the webclient bootstrap. Real Odoo 17 then renders and runs fully in isolation with zero egress (`odoo-isolated-backend.png`).
 
 ## Design rules
 
@@ -64,23 +68,33 @@ All tests run through `nix develop --command`.
 - `npm run test:gate` asserts the browser-version gate (403 below Chromium 157).
 - `npm run test:e2e` registers a virtual authenticator, signs in, logs in to EspoCRM inside the isolation and creates a contact.
 - `npm run test:odoo` provisions **real Odoo 17 + Postgres** (via the Nix package in
-  `odoo/`), then runs the WebAuthn sign-in and loads Odoo in the sandbox under Xvfb.
-  **Result: Odoo's login UI renders inside the isolation with zero egress**
-  (`odoo-isolated-login.png`). There is also a browserless two-node VM check:
+  `odoo/`, with the `ne_bridge` addon), then runs the WebAuthn sign-in, logs in to
+  Odoo through `ne_bridge` and loads the backend in the sandbox under Xvfb.
+  **Result: the full Odoo backend (navbar, systray, Apps action) renders and runs
+  inside the isolation with zero egress** (`odoo-isolated-backend.png`). There is
+  also a browserless two-node VM check:
   `nix build .#checks.x86_64-linux.odoo-integration` (gateway + real Odoo).
 
 ## Running Odoo behind NullEgress — functionality notes
 
-- **Odoo renders and is isolated** (login page styled, assets proxied, zero egress).
-  Serving the frame document follows the backend's same-host redirect chain
-  (`/` → `/web` → `/web/login`), so Odoo lands on a real page.
-- **The login form POST is blocked by the sandbox, by design.** Odoo's login is a
-  native `<form method=post>`; the sandbox is `allow-scripts` only (no
-  `allow-forms`), so the submit is refused. Odoo's post-login SPA uses XHR, which
-  the frame-shim proxies — so full interactive use needs login via Odoo's
-  JSON-RPC (`/web/session/authenticate`) through the shim, or shim-level handling
-  of form submissions. This is a functionality item, not an isolation hole: the
-  block is the isolation working.
+- **The full Odoo backend runs in isolation with zero egress.** Login (through
+  `ne_bridge`), menus, translations, the home action and the Apps kanban all work;
+  all of Odoo's network flows through `window.NE`.
+- **Login** is a native `<form method=post>`, which the `allow-scripts`-only sandbox
+  blocks. `ne_bridge` intercepts the submit *trigger* (the sandbox suppresses the
+  `submit` event itself, so the click/Enter is caught instead), replays the POST
+  (with the csrf_token) through NE, then asks the trusted shell to re-navigate the
+  frame to the post-login page (minting a fresh ticket and re-packing it). The
+  backend session cookie is kept in the gateway's per-session jar, shared between
+  the data channel and the frame navigation, so the logged-in page renders.
+- **What does not run, by design:** the live bus (needs a SharedWorker, impossible
+  on the opaque sandbox origin — made inert, so updates are not pushed), service
+  workers / PWA install (inert), and images via `<img src=http…>` (CSP-blocked;
+  app icons show as placeholders). None are isolation holes; they are capabilities
+  the sandbox intentionally withholds. Data and actions are unaffected.
+- **Cost:** one additive Odoo addon (`odoo/addons/ne_bridge`, no core patch) and
+  one raised dev setting (`db_maxconn`, because the webclient boot fans out many
+  requests through NE at once). Odoo itself stays stock and upgrade-clean.
 
 ## Remaining risks and gaps
 
