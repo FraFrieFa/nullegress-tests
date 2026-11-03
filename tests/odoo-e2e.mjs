@@ -8,7 +8,7 @@
 //   ODOO_PKG=... bash tests/odoo-up.sh
 //   xvfb-run -a node tests/odoo-e2e.mjs
 import { chromium } from 'playwright';
-import { createAdmin, createAuth, openDatabase } from 'nullegress/auth';
+import { createAdmin, createAuth, createJarStore, openDatabase } from 'nullegress/auth';
 import { createGateway } from 'nullegress/gateway';
 
 const TARGET = process.env.TARGET ?? 'http://127.0.0.1:8069';
@@ -23,6 +23,7 @@ const gateway = createGateway({
   // Test hooks: accept Playwright's virtual authenticator; the pre-157 test
   // browser would otherwise be blocked by the version gate.
   auth: createAuth({ db, origin: ORIGIN, unsafeAcceptVirtualAuthenticator: true }),
+  jarStore: createJarStore(db),
 });
 await gateway.listen();
 
@@ -81,15 +82,63 @@ try {
   // root, which exists even when the webclient crashes on boot.
   await frame.locator('.o_main_navbar').first().waitFor({ timeout: 60000 });
   await frame.locator('.o_menu_systray').first().waitFor({ timeout: 30000 });
-  // An actual action/view must be present (the default home action renders the
-  // Apps kanban). This fails if the webclient mounted but rendered nothing.
-  await frame.locator('.o_action_manager .o_action, .o_kanban_view, .o_list_view, .o_form_view').first().waitFor({ timeout: 30000 });
+  // An actual action/view must be present (the home action renders a kanban/list/
+  // form, or Discuss when mail is the landing app). Fails if the webclient mounted
+  // but rendered nothing.
+  await frame.locator('.o_action_manager .o_action, .o_kanban_view, .o_list_view, .o_form_view, .o-mail-Discuss').first().waitFor({ timeout: 30000 });
   await page.waitForTimeout(1500);
   console.log('Odoo BACKEND fully rendered inside the sandbox (navbar + action, logged in via ne_bridge, zero egress)');
 
+  // Odoo CHAT (Discuss) in isolation. The live bus (SharedWorker longpoll) is
+  // deliberately inert, so incoming messages are not PUSHED in real time — but
+  // the Discuss app itself runs over ordinary RPC through NE, so loading it and
+  // SENDING a message must work. Navigate the shell to Discuss, post a message,
+  // and assert it appears in the thread (an RPC create + the optimistic render).
+  try {
+    await page.evaluate(() => window.postMessage({ gw: 1, nav: '/odoo/discuss' }, '*'));
+    // Discuss must MOUNT (proves the app's assets + initial RPC load over NE).
+    const discuss = frame.locator('.o-mail-Discuss').first();
+    try {
+      await discuss.waitFor({ timeout: 25000 });
+    } catch {
+      await page.evaluate(() => window.postMessage({ gw: 1, nav: '/web#action=mail.action_discuss' }, '*'));
+      await discuss.waitFor({ timeout: 25000 });
+    }
+    console.log('Odoo CHAT (Discuss) mounted in isolation over NE');
+
+    // Open a channel and send a message. The send is a create RPC through NE; the
+    // message must round-trip and render — proving chat is functional (minus live
+    // push). Discuss opens with no thread selected, so a channel must be opened
+    // first. Demo data provides channels (e.g. "general"); if none is listed, add
+    // one via the sidebar "+" so the test does not depend on demo content.
+    let channel = frame.locator('.o-mail-DiscussSidebarChannel').first();
+    if (!(await channel.count())) {
+      // Create a public channel: click the channels "+" and type a name.
+      await frame.locator('.o-mail-DiscussSidebarCategory-add, button[title="Add or join a channel"]').first().click();
+      await frame.locator('.o-discuss-ChannelSelector input, input[placeholder*="hannel"]').first().fill('ne-check');
+      await frame.getByText(/Create.*ne-check|Create Channel/i).first().click();
+      channel = frame.locator('.o-mail-DiscussSidebarChannel').first();
+    }
+    await channel.waitFor({ timeout: 20000 });
+    await channel.click();
+    await frame.locator('.o-mail-Thread').first().waitFor({ timeout: 20000 });
+    const composer = frame.locator('.o-mail-Composer-input, .o-mail-Composer textarea').first();
+    await composer.waitFor({ timeout: 20000 });
+    const msg = `NE-isolation-check ${Date.now()}`;
+    await composer.click();
+    await composer.fill(msg);
+    await composer.press('Enter');
+    await frame.locator(`.o-mail-Message:has-text("${msg}")`).first().waitFor({ timeout: 20000 });
+    await page.screenshot({ path: 'odoo-isolated-discuss.png' }).catch(() => {});
+    console.log('Odoo CHAT works in isolation: a message was sent over NE and rendered (live push stays disabled by design)');
+  } catch (chatError) {
+    console.error(`CHAT check failed: ${String(chatError).slice(0, 300)}`);
+    code = 2;
+  }
+
   await page.screenshot({ path: process.env.SHOT ?? 'odoo-e2e.png' }).catch(() => {});
-  // The isolation guarantee: nothing left the gateway origins.
-  code = outside.length === 0 ? 0 : 1;
+  // The isolation guarantee: nothing left the gateway origins (and chat worked).
+  if (code !== 2) code = outside.length === 0 ? 0 : 1;
 } catch (error) {
   console.error(String(error).slice(0, 800));
   await page.screenshot({ path: process.env.SHOT ?? 'odoo-e2e.png' }).catch(() => {});

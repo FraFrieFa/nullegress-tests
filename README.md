@@ -33,5 +33,6 @@ The functional/red-team suites run with `GW_MIN_CHROMIUM=0` so the version gate
 doesn't block their (pre-157) test browsers; `test:gate` runs the gate at its real
 default to assert it.
 
-See `PRECONNECT-LEAK.md` for the browser-isolation leak this project tracks, and
-`RECOMMENDATION.md` for deployment guidance.
+See `RECOMMENDATION.md` for deployment guidance, including why the gateway requires
+Chromium 157+ (the one historical preconnect leak was a Chromium bug fixed in 157;
+the gate fails closed below it).

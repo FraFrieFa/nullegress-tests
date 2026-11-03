@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { chromium } from 'playwright';
-import { createAdmin, createAuth, openDatabase } from 'nullegress/auth';
+import { createAdmin, createAuth, createJarStore, openDatabase } from 'nullegress/auth';
 import { createGateway } from 'nullegress/gateway';
 
 const seenUsers = [];
@@ -26,6 +26,7 @@ const start = async (trustedPort, sandboxPorts, options) => {
     trustedPort,
     services: { a: { target: 'http://127.0.0.1:8390', sandboxPort: sandboxPorts[0] }, b: { target: 'http://127.0.0.1:8390', sandboxPort: sandboxPorts[1] } },
     auth: createAuth({ db, origin, ...options }),
+    jarStore: createJarStore(db),
   });
   await gateway.listen();
   return { db, origin, gateway, admin: createAdmin(db, origin) };

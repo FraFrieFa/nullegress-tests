@@ -1,6 +1,7 @@
 // Asserts the browser-version gate: NullEgress fails closed (HTTP 403, no app
 // frame, no ticket) unless Sec-CH-UA reports Chromium >= GW_MIN_CHROMIUM.
-// See PRECONNECT-LEAK.md — isolation depends on the Chromium 157 fix.
+// Isolation depends on the Chromium 157 fix for the preconnect-during-nav leak
+// (156 leaks, 157 does not); the gate fails closed below 157.
 import assert from 'node:assert/strict';
 import { createGateway, openAccessForTests } from 'nullegress/gateway';
 
