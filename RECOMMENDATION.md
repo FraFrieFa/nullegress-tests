@@ -47,7 +47,7 @@ The sandbox origin must stay on an unrelated domain. Each frame load needs a sin
 
 All tests run through `nix develop --command`.
 
-- `npm test` runs 92 probes against the browser setup alone. See `results.json`.
+- `npm test` runs 111 probes against the browser setup alone. See `results.json`.
 - `npm run test:gateway` runs those probes plus attacks on the secure function and hostile machine responses through the real gateway, with and without the wrapper. See `results-gateway.json`.
 - `npm run test:auth` tests registration, login, sessions, tickets, access and revocation.
 - `npm run test:e2e` registers a virtual authenticator, signs in, logs in to EspoCRM inside the isolation and creates a contact.
