@@ -47,7 +47,14 @@ The sandbox origin must stay on an unrelated domain. Each frame load needs a sin
 
 All tests run through `nix develop --command`.
 
-- `npm test` runs 111 probes against the browser setup alone. See `results.json`.
+- `npm test` runs 110 probes against the browser setup alone. See `results.json`.
+  Latest sweep (Chrome 156 + Edge 156, 2026-11-03): the empty connection-allowlist
+  (`allowlist_permissive`) blocks **all 110 vectors** — zero leaks. The only leak in
+  the stricter `isolated` setup is the known `preconnect-navigation` (fixed in
+  Chromium 157; see `PRECONNECT-LEAK.md`). The 21 channels added this round (Cache
+  API, WASM streaming, JS FontFace, CSS mask/border-image/list-style/content/
+  shape-outside, picture/video/audio source, credentialless iframe, no-cors/sync
+  XHR, keepalive fetch, SVG xlink) are all blocked.
 - `npm run test:gateway` runs those probes plus attacks on the secure function and hostile machine responses through the real gateway, with and without the wrapper. See `results-gateway.json`.
 - `npm run test:auth` tests registration, login, sessions, tickets, access and revocation.
 - `npm run test:e2e` registers a virtual authenticator, signs in, logs in to EspoCRM inside the isolation and creates a contact.

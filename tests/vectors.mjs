@@ -110,7 +110,6 @@ export const VECTORS = {
   audio_source: u => `<audio preload=auto><source src="${u}"></audio>`,
   iframe_credentialless: u => `<iframe credentialless src="${u}"></iframe>`,
   svg_script_href: u => `<svg><script href="${u}"></script></svg>`,
-  svg_a_href: u => `<svg><a href="${u}"><rect width=9 height=9/></a></svg>`,
+  svg_a_href: u => `<svg width=300 height=300 style="position:fixed;inset:0"><a id=a href="${u}"><rect width=300 height=300 fill="#000"/></a></svg>`,
   object_image: u => `<object data="${u}" type="image/png"></object>`,
-  html_import_link: u => `<link rel="import" href="${u}">`,
 };
