@@ -57,7 +57,30 @@ All tests run through `nix develop --command`.
   XHR, keepalive fetch, SVG xlink) are all blocked.
 - `npm run test:gateway` runs those probes plus attacks on the secure function and hostile machine responses through the real gateway, with and without the wrapper. See `results-gateway.json`.
 - `npm run test:auth` tests registration, login, sessions, tickets, access and revocation.
+- `npm run test:http` is a browserless red-team of the gateway's own surface:
+  ticket forgery/replay/cross-service, path/service-name validation, request
+  smuggling (`x-gateway-user`/Host/Cookie/CRLF/bad method/`//host`), and response
+  `Set-Cookie` filtering. 19 checks, all pass.
+- `npm run test:gate` asserts the browser-version gate (403 below Chromium 157).
 - `npm run test:e2e` registers a virtual authenticator, signs in, logs in to EspoCRM inside the isolation and creates a contact.
+- `npm run test:odoo` provisions **real Odoo 17 + Postgres** (via the Nix package in
+  `odoo/`), then runs the WebAuthn sign-in and loads Odoo in the sandbox under Xvfb.
+  **Result: Odoo's login UI renders inside the isolation with zero egress**
+  (`odoo-isolated-login.png`). There is also a browserless two-node VM check:
+  `nix build .#checks.x86_64-linux.odoo-integration` (gateway + real Odoo).
+
+## Running Odoo behind NullEgress — functionality notes
+
+- **Odoo renders and is isolated** (login page styled, assets proxied, zero egress).
+  Serving the frame document follows the backend's same-host redirect chain
+  (`/` → `/web` → `/web/login`), so Odoo lands on a real page.
+- **The login form POST is blocked by the sandbox, by design.** Odoo's login is a
+  native `<form method=post>`; the sandbox is `allow-scripts` only (no
+  `allow-forms`), so the submit is refused. Odoo's post-login SPA uses XHR, which
+  the frame-shim proxies — so full interactive use needs login via Odoo's
+  JSON-RPC (`/web/session/authenticate`) through the shim, or shim-level handling
+  of form submissions. This is a functionality item, not an isolation hole: the
+  block is the isolation working.
 
 ## Remaining risks and gaps
 

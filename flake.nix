@@ -22,6 +22,7 @@
           pkgs.nodejs
           pkgs.php
           pkgs.mariadb
+          pkgs.postgresql
           pkgs.xvfb
           pkgs.bubblewrap
           pkgs.unzip

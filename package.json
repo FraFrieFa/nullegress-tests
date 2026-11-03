@@ -12,7 +12,8 @@
     "test:gateway": "GW_MIN_CHROMIUM=0 node tests/gateway-redteam.mjs",
     "test:auth": "GW_MIN_CHROMIUM=0 node tests/auth-test.mjs",
     "test:gate": "node tests/gate-test.mjs",
-    "test:http": "node tests/gateway-http-redteam.mjs"
+    "test:http": "node tests/gateway-http-redteam.mjs",
+    "test:odoo": "ODOO_PKG=$(nix build .#packages.x86_64-linux.odoo --no-link --print-out-paths) bash tests/odoo-e2e-run.sh"
   },
   "license": "ISC",
   "dependencies": {

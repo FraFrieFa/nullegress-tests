@@ -7,3 +7,7 @@ results-gateway.json
 gateway/.data
 crm/app
 gateway-e2e-hover.png
+
+# odoo e2e
+/tmp-odoo
+odoo-e2e.png
