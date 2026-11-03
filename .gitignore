@@ -2,13 +2,11 @@ node_modules
 crm/.db
 crm/.run
 crm/download
-gateway-e2e.png
 results-gateway.json
 gateway/.data
 crm/app
-gateway-e2e-hover.png
 
 # odoo e2e
 /tmp-odoo
-odoo-e2e.png
 result
+*.png
