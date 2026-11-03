@@ -16,9 +16,27 @@
         "type": "github"
       }
     },
+    "nullegress": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793710006,
+        "narHash": "sha256-SSMvqt37s6FM1l1nEZkrdlKAXdnBWCYby3wfgFL1OWM=",
+        "path": "/home/fabius/nullegress-core",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/fabius/nullegress-core",
+        "type": "path"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nullegress": "nullegress"
       }
     }
   },

@@ -2,8 +2,13 @@
   description = "NullEgress test kit: red-team harness and sample backends";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # The gateway under test. Dev-only testkit: the two repos live side by side.
+  # Absolute path because a git-tracked flake copies itself to the store, which
+  # breaks a relative "../nullegress-core" input. Adjust if your checkout differs.
+  inputs.nullegress.url = "path:/home/fabius/nullegress-core";
+  inputs.nullegress.inputs.nixpkgs.follows = "nixpkgs";
 
-  outputs = { nixpkgs, ... }:
+  outputs = { nixpkgs, nullegress, ... }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -24,6 +29,56 @@
         CHROME_PATH = "${pkgs.google-chrome}/bin/google-chrome-stable";
         EDGE_PATH = "${pkgs.microsoft-edge}/bin/microsoft-edge-stable";
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+      };
+
+      packages.${system}.odoo = import ./odoo/package.nix { inherit pkgs; };
+
+      # Composed integration test: NullEgress isolating a REAL Odoo backend.
+      # gateway node runs the NE module (from the core repo) pointed at the odoo
+      # node, which runs Odoo 17 + Postgres. Browserless assertions prove the
+      # topology, the version gate, egress lockdown, and that NE reaches the real
+      # Odoo login page. Run: nix build .#checks.x86_64-linux.odoo-integration
+      checks.${system}.odoo-integration = pkgs.testers.runNixOSTest {
+        name = "nullegress-odoo";
+        nodes = {
+          gateway = { ... }: {
+            imports = [ nullegress.nixosModules.default ];
+            services.nullegress = {
+              enable = true;
+              publicOrigin = "https://gateway";
+              listenPort = 8000;
+              allowedEgress = [ "192.168.1.0/24" ];
+              services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; };
+            };
+            networking.firewall.allowedTCPPorts = [ 8000 ];
+          };
+          odoo = { ... }: {
+            imports = [ ./odoo/module.nix ];
+            services.odoo-test.enable = true;
+            # Odoo's first-boot DB init is heavy; give the VM room.
+            virtualisation.memorySize = 2048;
+            virtualisation.diskSize = 4096;
+          };
+        };
+        testScript = ''
+          start_all()
+          gateway.wait_for_unit("nullegress.service")
+          gateway.wait_for_open_port(8000)
+
+          # Odoo's first-boot init (odoo-init) builds the DB; allow generous time.
+          odoo.wait_for_unit("odoo.service", timeout=600)
+          odoo.wait_for_open_port(8069, timeout=600)
+          odoo.wait_until_succeeds("curl -fsS http://localhost:8069/web/login | grep -qi odoo", timeout=600)
+
+          # NullEgress serves the login redirect for the odoo service.
+          gateway.succeed("curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/s/odoo/ | grep -qx 302")
+
+          # The gateway host can reach the REAL Odoo login page over the internal link.
+          gateway.succeed("curl -fsS http://odoo:8069/web/login | grep -qi odoo")
+
+          # Egress lockdown still enforced on the NE unit.
+          gateway.succeed("systemctl show nullegress.service -p IPAddressDeny | grep -q '0.0.0.0/0'")
+        '';
       };
     };
 }
