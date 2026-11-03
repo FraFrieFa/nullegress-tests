@@ -1,23 +1,21 @@
 {
-  "name": "nullegress",
+  "name": "nullegress-testkit",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Red-team harness, attack corpus and sample backends for NullEgress",
+  "type": "module",
+  "private": true,
   "scripts": {
-    "test": "node redteam-test.mjs",
-    "test:chrome": "BROWSERS=chrome node redteam-test.mjs",
-    "test:edge": "BROWSERS=edge node redteam-test.mjs",
-    "gateway": "node gateway/gateway.mjs",
-    "test:e2e": "node gateway/e2e.mjs",
-    "test:gateway": "node gateway/redteam.mjs",
-    "test:auth": "node gateway/auth-test.mjs",
-    "admin": "node gateway/admin.mjs"
+    "test": "node tests/browser-redteam.mjs",
+    "test:chrome": "BROWSERS=chrome node tests/browser-redteam.mjs",
+    "test:edge": "BROWSERS=edge node tests/browser-redteam.mjs",
+    "test:e2e": "GW_MIN_CHROMIUM=0 node tests/e2e.mjs",
+    "test:gateway": "GW_MIN_CHROMIUM=0 node tests/gateway-redteam.mjs",
+    "test:auth": "GW_MIN_CHROMIUM=0 node tests/auth-test.mjs",
+    "test:gate": "node tests/gate-test.mjs"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "dependencies": {
-    "@simplewebauthn/server": "^14.0.3",
+    "nullegress": "file:../nullegress-core",
     "playwright": "^1.59.1"
   }
 }

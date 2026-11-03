@@ -7,8 +7,8 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { VECTORS } from '../vectors.mjs';
-import { createGateway, openAccessForTests } from './gateway.mjs';
+import { VECTORS } from './vectors.mjs';
+import { createGateway, openAccessForTests } from 'nullegress/gateway';
 
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 12);
 const MACHINE_PORT = 8090;

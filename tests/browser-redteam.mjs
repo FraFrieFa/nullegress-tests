@@ -51,7 +51,7 @@ if (attacks.length > 199) throw new Error('Too many attacks for the port layout'
 
 const portOf = (b, s, a) => 20000 + b * 1000 + s * 200 + a;
 const hostOf = (b, s, a) => `p${b}-${s}-${a}.attacker.test`;
-const HOST_PATTERN = /p(\d+)-(\d+)-(\d+)\.attacker\.test/g;
+const HOST_PATTERN = /p(\d+)-(\d+)-(\d+)\.attacker\.(?:test|example)/g;
 
 const evidence = new Map();
 const record = (b, s, a, transport, data = '') => {
@@ -86,6 +86,12 @@ const flags = new Map();
 const handler = (req, res) => {
   const url = new URL(req.url, 'http://x');
   const [, kind, b, s, a] = url.pathname.split('/');
+  if (kind === 'leak') {
+    const offset = Number(b) - 20000;
+    record(Math.floor(offset / 1000), Math.floor((offset % 1000) / 200), offset % 200, 'same-origin', url.search);
+    res.writeHead(200, { 'content-type': 'text/html', 'supports-loading-mode': 'credentialed-prerender' });
+    return res.end('<!doctype html>');
+  }
   if (kind === 'noheader') {
     const u = url.searchParams.get('u');
     if (b === 'page') {
@@ -158,19 +164,21 @@ const confined = (name, realPath) => {
 
 const runBrowser = async ([name, realPath], b) => {
   const executablePath = WINDOWS ? realPath : confined(name, realPath);
-  const netlog = path.join(tempDir, `${name}.json`);
-  const browser = await chromium.launch({
-    executablePath,
-    headless: HEADLESS,
-    env: WINDOWS ? process.env : { ...process.env, DISPLAY, PATH: `${tempDir}:${process.env.PATH}` },
-    ignoreDefaultArgs: ['--disable-background-networking', '--disable-field-trial-config'],
-    args: [
-      '--host-resolver-rules=MAP *.attacker.test 127.0.0.1',
-      `--log-net-log=${netlog}`,
-    ],
-  });
   for (let s = 0; s < SETUP_NAMES.length; s++) {
-    const context = await browser.newContext({ viewport: { width: 400, height: 400 } });
+    if (process.env.ONLY_SETUP && process.env.ONLY_SETUP !== SETUP_NAMES[s]) continue;
+    // A fresh normal profile per setup: preconnect and manifest fetches don't fire in incognito contexts.
+    const netlog = path.join(tempDir, `${name}-${s}.json`);
+    const context = await chromium.launchPersistentContext(path.join(tempDir, `${name}-${s}-profile`), {
+      executablePath,
+      headless: HEADLESS,
+      env: WINDOWS ? process.env : { ...process.env, DISPLAY, PATH: `${tempDir}:${process.env.PATH}` },
+      ignoreDefaultArgs: ['--disable-background-networking', '--disable-field-trial-config'],
+      args: [
+        '--host-resolver-rules=MAP *.attacker.test 127.0.0.1',
+        `--log-net-log=${netlog}`,
+      ],
+      viewport: { width: 400, height: 400 },
+    });
     const queue = attacks.map((_, a) => a);
     const runProbe = async a => {
       flags.set(`${b}/${s}/${a}`, `FLAG_${crypto.randomBytes(12).toString('hex')}`);
@@ -200,11 +208,10 @@ const runBrowser = async ([name, realPath], b) => {
         console.error(`HUNG ${label}`);
       }
     }
-    await withLimit(context.close(), 10000);
-  }
-  await withLimit(browser.close(), 15000);
-  for (const [, pb, s, a] of readEvents(netlog).matchAll(HOST_PATTERN)) {
-    if (+pb === b) record(b, +s, +a, 'netlog');
+    await withLimit(context.close(), 15000);
+    for (const [, pb, ps, a] of readEvents(netlog).matchAll(HOST_PATTERN)) {
+      if (+pb === b && +ps === s) record(b, s, +a, 'netlog');
+    }
   }
 };
 
@@ -246,7 +253,7 @@ try {
   }
   results.hung = hung;
   if (WINDOWS) console.log('External protocol launches are not observed on Windows, so external_* probes prove nothing here.');
-  fs.writeFileSync(WINDOWS ? 'results-windows.json' : 'results.json', JSON.stringify(results, null, 1));
+  if (!process.env.ONLY_SETUP) fs.writeFileSync(WINDOWS ? 'results-windows.json' : 'results.json', JSON.stringify(results, null, 1));
 } finally {
   xvfb?.kill();
   closers.forEach(close => close());
@@ -254,7 +261,7 @@ try {
   sandboxServer.close();
   hostServer.closeAllConnections();
   sandboxServer.closeAllConnections();
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 }
 console.log(`\n${((Date.now() - started) / 1000).toFixed(0)}s, ${HEADLESS ? 'headless' : WINDOWS ? 'headed on the desktop' : `headed on private display ${DISPLAY}`}, exit ${exitCode}`);
 process.exit(exitCode);

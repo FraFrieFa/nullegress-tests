@@ -1,0 +1,37 @@
+# nullegress-testkit
+
+Red-team harness, attack corpus, and sample backends for **NullEgress**. This is
+dev-only tooling, deliberately kept out of the shippable gateway repo so that
+repo's audit surface stays minimal.
+
+It depends on the gateway as a sibling checkout via `file:../nullegress-core`
+(`node_modules/nullegress` → `../../nullegress-core`). Clone both side by side:
+
+```
+~/nullegress-core      # the gateway (reviewable, shipped)
+~/nullegress           # this testkit
+```
+
+## Setup
+
+```sh
+cd ../nullegress-core && nix develop ../nullegress --command npm ci --omit=dev
+cd ../nullegress      && nix develop --command npm install
+```
+
+## Tests
+
+| Command | What it checks | Browser |
+|---|---|---|
+| `npm test` | Browser-level isolation red-team (the `attacks/` corpus + built-in vectors) across top-level / control / allowlist / isolated setups | real Chrome + Edge |
+| `npm run test:gateway` | Gateway proxy red-team: bridge/exfil, forged Host, CRLF, etc. | real Chrome + Edge |
+| `npm run test:auth` | Auth: WebAuthn, sessions, rate-limit, audit log | Playwright chromium |
+| `npm run test:e2e` | End-to-end sign-in + frame load (needs a backend at the service target) | Playwright chromium |
+| `npm run test:gate` | Browser-version gate: 403 below Chromium 157, 200 at/above | none (HTTP only) |
+
+The functional/red-team suites run with `GW_MIN_CHROMIUM=0` so the version gate
+doesn't block their (pre-157) test browsers; `test:gate` runs the gate at its real
+default to assert it.
+
+See `PRECONNECT-LEAK.md` for the browser-isolation leak this project tracks, and
+`RECOMMENDATION.md` for deployment guidance.

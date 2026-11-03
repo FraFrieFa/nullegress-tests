@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { chromium } from 'playwright';
-import { createAdmin, createAuth, openDatabase } from './auth.mjs';
-import { createGateway } from './gateway.mjs';
+import { createAdmin, createAuth, openDatabase } from 'nullegress/auth';
+import { createGateway } from 'nullegress/gateway';
 
 const seenUsers = [];
 const machine = http.createServer((req, res) => {
@@ -165,6 +165,7 @@ await test('a malicious frontend cannot phish a login or read the session', asyn
 await test('logout ends the session on the server', async () => {
   await alice.page.goto(`${virtual.origin}/s/a/`);
   const cookie = (await alice.context.cookies()).find(item => item.name === '__Host-gw_session');
+  await alice.page.locator('#bar').hover();
   await alice.page.locator('#logout').click();
   await alice.page.waitForURL('**/login');
   const response = await fetch(`${virtual.origin}/s/a/gw`, { method: 'POST', headers: { cookie: `__Host-gw_session=${cookie.value}`, 'sec-fetch-site': 'same-origin', 'x-gw-request': 'e30=' } });

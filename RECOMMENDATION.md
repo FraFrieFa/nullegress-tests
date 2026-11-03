@@ -1,6 +1,8 @@
-# Isolating untrusted frontends from the internet: recommendation
+# NullEgress: isolating untrusted frontends from the internet
 
-**Serve the untrusted frontend from a dedicated sandbox origin with `Connection-Allowlist: ()`, and support only current Chrome and Edge.** The frontend runs normal JavaScript in the DOM, and its only way out is one secure function that calls the trusted gateway. A compromised frontend can skip that function, but then it can't communicate at all. In Chrome and Edge 156, this setup produced no network traffic or hostname activity from any probe.
+**Serve the untrusted frontend from a dedicated sandbox origin with `Connection-Allowlist: ()`, and support only current Chrome and Edge.** The frontend runs normal JavaScript in the DOM, and its only way out is one secure function that calls the trusted gateway. A compromised frontend can skip that function, but then it can't communicate at all.
+
+**One leak is open.** As of 2026-11-03, a `<link rel="preconnect">` added by script while the frame navigates opens a TCP connection, and off loopback a DNS lookup, to an attacker-chosen host that `Connection-Allowlist: ()` does not block. It reproduces 6/6 in both Chrome and Edge, on Linux and Windows. No request body leaves, but the hostname is a DNS-exfiltration channel. No gateway header or CSP directive closes it (see `PRECONNECT-LEAK.md`), so it is a gap in the allowlist feature itself and is being filed upstream. Every other probe was blocked in the isolated setup.
 
 ## Architecture
 
@@ -52,10 +54,10 @@ All tests run through `nix develop --command`.
 
 ## Remaining risks and gaps
 
-- **Some probes prove nothing yet.** Probes that fire in no control are listed as unproven on every run, so their zero isn't evidence. These include `dns_prefetch`, `link_preconnect`, `attributionsrc`, `meta_csp_report` and `external_mailto_click`.
+- **Some probes prove nothing yet.** Probes that fire in no control are listed as unproven on every run, so their zero isn't evidence. `svg_use`, `worker_url` and `meta_csp_report` didn't fire when the browser refused them without any isolation. `attributionsrc` never fired, even with its features enabled. `external_mailto_*` launches aren't detected. `speculationrules` only fires in a foreground tab, so it needs `CONCURRENCY=1`.
 - **Test conditions were limited.** Network traffic went to loopback, and hostnames were mapped by the browser, so a real DNS query wasn't observed. There is no firewall capture, which needs root.
 - **The gateway is a prototype.** It has no websockets and doesn't terminate TLS itself. Service logins in the frame are lost on refresh because storage there is in memory.
-- **The real Windows Hello path is untested.** Automated tests use Chrome's virtual authenticator, which can't produce TPM attestation. Register on a real Windows device before relying on it.
+- **Windows Hello now works on a real device.** On 2026-11-03 a physical Windows laptop registered and logged in through the full gateway with a TPM-backed Windows Hello key. The hardware reported AAGUID `9ddd1817-af5a-4672-a2b9-3e3dd95000a9` (Windows Hello VBS Hardware Authenticator), which was added to the allowlist beside `08987058-...`; the software authenticator `6028b017-...` stays blocked. Automated tests still use Chrome's virtual authenticator, which can't produce TPM attestation, so the root-pinning path (rejecting attestation from outside the Microsoft TPM root) is still unproven and should get a dedicated test.
 - **Side channels remain.** The allowlist's explainer puts CPU, memory and socket-exhaustion channels out of scope, so a colluding page in the same browser could still receive data slowly. It also can't stop a user being tricked into copying data out.
 - **The feature is new.** It shipped in Chrome 152 according to the web-features data, though another write-up questions that. The header worked in 156 without a trial token, but the spec is still a Community Group draft, so run the test suite in CI against each browser release.
 

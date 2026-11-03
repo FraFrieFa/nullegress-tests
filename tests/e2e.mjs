@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
-import { createAdmin, createAuth, openDatabase } from './auth.mjs';
-import { createGateway } from './gateway.mjs';
+import { createAdmin, createAuth, openDatabase } from 'nullegress/auth';
+import { createGateway } from 'nullegress/gateway';
 
 const TARGET = process.env.TARGET ?? 'http://127.0.0.1:8080';
 const db = openDatabase(':memory:');
@@ -42,6 +42,18 @@ try {
   await frame.locator('#field-password').fill('admin');
   await frame.locator('#btn-login').click();
   await frame.locator('text=My Activities').first().waitFor({ timeout: 30000 });
+  await page.mouse.move(640, 2);
+  await page.locator('#panel').waitFor({ state: 'visible', timeout: 2000 });
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: process.env.SHOT_HOVER ?? 'gateway-e2e-hover.png' });
+  await page.mouse.move(640, 400);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(250);
+  const outer = await page.evaluate(() => {
+    window.scrollTo(0, 500);
+    return { y: window.scrollY, scrollable: document.documentElement.scrollHeight > innerHeight || document.body.scrollHeight > innerHeight };
+  });
+  if (outer.y !== 0 || outer.scrollable) throw new Error(`gateway shell scrolled: ${JSON.stringify(outer)}`);
   console.log('logged in');
 
   const inner = page.frames().find(item => item.url().startsWith('http://127.0.0.1:8301/'));
