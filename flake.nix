@@ -4,8 +4,8 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   # The gateway under test. Dev-only testkit: the two repos live side by side.
   # Absolute path because a git-tracked flake copies itself to the store, which
-  # breaks a relative "../nullegress-core" input. Adjust if your checkout differs.
-  inputs.nullegress.url = "path:/home/fabius/nullegress-core";
+  # breaks a relative "../nullegress" input. Adjust if your checkout differs.
+  inputs.nullegress.url = "path:/home/fabius/nullegress";
   inputs.nullegress.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs = { nixpkgs, nullegress, ... }:

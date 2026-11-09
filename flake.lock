@@ -23,13 +23,13 @@
         ]
       },
       "locked": {
-        "lastModified": 1793710006,
-        "narHash": "sha256-SSMvqt37s6FM1l1nEZkrdlKAXdnBWCYby3wfgFL1OWM=",
-        "path": "/home/fabius/nullegress-core",
+        "lastModified": 1794241937,
+        "narHash": "sha256-enEGmclMeAz69SdYsFWCN1aV+YCr5CRAI+U3OUsKh2Q=",
+        "path": "/home/fabius/nullegress",
         "type": "path"
       },
       "original": {
-        "path": "/home/fabius/nullegress-core",
+        "path": "/home/fabius/nullegress",
         "type": "path"
       }
     },

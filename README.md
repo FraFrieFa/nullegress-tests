@@ -4,19 +4,19 @@ Red-team harness, attack corpus, and sample backends for **NullEgress**. This is
 dev-only tooling, deliberately kept out of the shippable gateway repo so that
 repo's audit surface stays minimal.
 
-It depends on the gateway as a sibling checkout via `file:../nullegress-core`
-(`node_modules/nullegress` → `../../nullegress-core`). Clone both side by side:
+It depends on the gateway as a sibling checkout via `file:../nullegress`
+(`node_modules/nullegress` → `../../nullegress`). Clone both side by side:
 
 ```
-~/nullegress-core      # the gateway (reviewable, shipped)
-~/nullegress           # this testkit
+~/nullegress           # the gateway (reviewable, shipped)
+~/nullegress-tests     # this testkit
 ```
 
 ## Setup
 
 ```sh
-cd ../nullegress-core && nix develop ../nullegress --command npm ci --omit=dev
-cd ../nullegress      && nix develop --command npm install
+cd ../nullegress       && nix develop ../nullegress-tests --command npm ci --omit=dev
+cd ../nullegress-tests && nix develop --command npm install
 ```
 
 ## Tests
