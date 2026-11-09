@@ -24,7 +24,7 @@ COMMON="--addons-path=$ADDONS --data-dir=$DATA --db_host=$SOCK --db_user=odoo --
 
 # mail is installed so the e2e can exercise Odoo's chat (Discuss) in isolation.
 echo "[odoo-up] init db (base + mail + ne_bridge + demo)..."
-"$ODOO_PKG/bin/odoo" $COMMON -d odoo --init base,mail,ne_bridge --stop-after-init --without-demo=false >"$ODOO_RUN/init.log" 2>&1
+"$ODOO_PKG/bin/odoo" $COMMON -d odoo --init base,mail,ne_bridge --stop-after-init --with-demo >"$ODOO_RUN/init.log" 2>&1
 
 echo "[odoo-up] start odoo on :$ODOO_PORT ..."
 "$ODOO_PKG/bin/odoo" $COMMON -d odoo --http-port="$ODOO_PORT" --http-interface=127.0.0.1 >"$ODOO_RUN/odoo.log" 2>&1 &

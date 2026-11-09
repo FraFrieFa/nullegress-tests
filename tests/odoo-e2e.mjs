@@ -22,7 +22,7 @@ const gateway = createGateway({
   trustedPort: TRUSTED,
   // Test hooks: accept Playwright's virtual authenticator; the pre-157 test
   // browser would otherwise be blocked by the version gate.
-  auth: createAuth({ db, origin: ORIGIN, unsafeAcceptVirtualAuthenticator: true }),
+  auth: createAuth({ db, origin: ORIGIN }),
   jarStore: createJarStore(db),
 });
 await gateway.listen();

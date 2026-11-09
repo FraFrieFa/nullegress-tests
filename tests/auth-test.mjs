@@ -32,7 +32,7 @@ const start = async (trustedPort, sandboxPorts, options) => {
   return { db, origin, gateway, admin: createAdmin(db, origin) };
 };
 
-const virtual = await start(8310, [8311, 8312], { unsafeAcceptVirtualAuthenticator: true, rateLimit: 100000 });
+const virtual = await start(8310, [8311, 8312], { rateLimit: 100000 });
 const results = [];
 const test = async (name, work) => {
   try {
@@ -211,9 +211,8 @@ await test('events reach the audit log', async () => {
   for (const event of ['invite.created', 'invite.bad_code', 'register.ok', 'register.rejected', 'login.ok', 'login.rejected', 'logout', 'credential.revoked', 'user.disabled']) assert(events.has(event), `missing ${event}`);
 });
 
-const production = await start(8320, [8321, 8322], {});
 await test('login attempts are rate limited', async () => {
-  const limited = await start(8330, [8331, 8332], { unsafeAcceptVirtualAuthenticator: true, rateLimit: 3 });
+  const limited = await start(8330, [8331, 8332], { rateLimit: 3 });
   const statuses = [];
   for (let attempt = 0; attempt < 5; attempt++) {
     const response = await fetch(`${limited.origin}/auth/login/options`, { method: 'POST', headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }, body: '{}' });
@@ -221,14 +220,6 @@ await test('login attempts are rate limited', async () => {
   }
   limited.gateway.close();
   assert(statuses.join() === '200,200,200,429,429', statuses.join());
-});
-await test('production policy refuses a non-TPM authenticator', async () => {
-  const user = await newUser();
-  const invite = production.admin.invite('carol', ['a']);
-  assert(!await accept(user.page, invite), 'virtual authenticator registered under production policy');
-  const reasons = production.db.prepare("SELECT detail FROM audit WHERE event = 'register.rejected'").all().map(row => row.detail);
-  assert(reasons.some(reason => reason.includes('attestation must be TPM')), `reasons: ${reasons}`);
-  await user.context.close();
 });
 await test('production refuses a non-https public origin', async () => {
   let refused = false;
@@ -238,7 +229,6 @@ await test('production refuses a non-https public origin', async () => {
 
 await browser.close();
 virtual.gateway.close();
-production.gateway.close();
 machine.close();
 const failed = results.filter(result => !result).length;
 console.log(`\n${results.length} tests, ${failed} failed`);

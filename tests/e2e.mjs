@@ -8,7 +8,7 @@ const invite = createAdmin(db, 'http://localhost:8300').invite('alice', ['crm'])
 const gateway = createGateway({
   services: { crm: { target: TARGET, sandboxPort: 8301 } },
   trustedPort: 8300,
-  auth: createAuth({ db, origin: 'http://localhost:8300', unsafeAcceptVirtualAuthenticator: true }),
+  auth: createAuth({ db, origin: 'http://localhost:8300' }),
 });
 await gateway.listen();
 

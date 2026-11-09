@@ -38,11 +38,11 @@ Keep CSP and the sandbox as well, since Chromium describes this feature as one l
 
 ## Registration and login
 
-Windows devices only. Each user registers a Windows Hello key held in the TPM, and the gateway stores only the public key.
+Any platform. Each user registers a device-bound WebAuthn key (Windows Hello, a Mac's Touch ID, or a hardware security key such as a YubiKey), and the gateway stores only the public key.
 
 1. An admin runs `npm run admin -- invite <user> <service,service>`, then sends the link and the confirmation code through two different channels. The invite is single-use, expires after 15 minutes and is burned after 5 wrong codes.
-2. The user opens the link on the trusted gateway origin, enters the code and confirms with Windows Hello.
-3. The gateway accepts the key only with TPM attestation that chains to the pinned Microsoft TPM root, from the Windows Hello hardware authenticator, device-bound and user-verified.
+2. The user opens the link on the trusted gateway origin, enters the code and confirms on their authenticator.
+3. The gateway accepts any key that is user-verified and device-bound (backup-eligible and backed-up flags both 0), so synced passkeys are refused. No attestation is requested: the flags are the authenticator's claim, and enrollment control rests on the two-channel invite.
 4. Login signs a single-use challenge valid for 60 seconds. The session is an `HttpOnly`, `Secure`, `SameSite=Strict` cookie with a 15-minute idle limit and a 12-hour maximum, stored only as a hash.
 
 The sandbox origin must stay on an unrelated domain. Each frame load needs a single-use ticket, and the gateway checks the user's access to that service on every secure function call. Machines get the user's name in `x-gateway-user`, never a credential. There is no password or email fallback: a user who loses their device gets a new invite.
@@ -66,10 +66,6 @@ All tests run through `nix develop --command`.
   smuggling (`x-gateway-user`/Host/Cookie/CRLF/bad method/`//host`), and response
   `Set-Cookie` filtering. 19 checks, all pass.
 - `npm run test:gate` asserts the browser-version gate (403 below Chromium 157).
-- `npm run test:attestation` proves the TPM root-pinning rejection path: with the
-  real Microsoft TPM root pinned (production default), a Chrome virtual
-  authenticator is refused at registration, stores no credential, does not burn
-  the invite, and is audited.
 - `npm run test:jar` proves backend logins survive a gateway **process restart**
   (the per-session cookie jar is persisted to the auth DB and rehydrated) and that
   deleting a session cascade-deletes its jar.
@@ -124,7 +120,7 @@ All tests run through `nix develop --command`.
 - **Some probes prove nothing yet.** Probes that fire in no control are listed as unproven on every run, so their zero isn't evidence. `svg_use`, `worker_url` and `meta_csp_report` didn't fire when the browser refused them without any isolation. `attributionsrc` never fired, even with its features enabled. `external_mailto_*` launches aren't detected. `speculationrules` only fires in a foreground tab, so it needs `CONCURRENCY=1`.
 - **Browser test conditions were limited, but egress is now proven at the kernel.** The red-team traffic went to loopback with browser-mapped hostnames, so a real DNS query wasn't observed there. That gap is now closed by `checks.dns-egress` (above), which uses real DNS and `tcpdump` in a VM to prove the systemd egress policy actually drops a disallowed connection. The browser-level red-team still has no in-browser firewall capture.
 - **The gateway is still a prototype in two ways.** It has no WebSocket proxying and doesn't terminate TLS itself (front it with a reverse proxy/LB in production). **Fixed since the prototype note:** backend logins no longer vanish on a gateway restart — the per-(session, service) cookie jar is persisted to the auth DB and rehydrated, and cascade-deleted with its session (`test:jar`). (A browser refresh already kept the login via the same `gw_session`.) In-frame `localStorage`/`sessionStorage` is still in-memory, so app state kept only there does not survive a frame reload.
-- **Windows Hello now works on a real device.** On 2026-11-03 a physical Windows laptop registered and logged in through the full gateway with a TPM-backed Windows Hello key. The hardware reported AAGUID `9ddd1817-af5a-4672-a2b9-3e3dd95000a9` (Windows Hello VBS Hardware Authenticator), which was added to the allowlist beside `08987058-...`; the software authenticator `6028b017-...` stays blocked. The **rejection** direction of root-pinning now has a deterministic test (`npm run test:attestation`): with the real Microsoft TPM root pinned (production default), a Chrome virtual authenticator — which produces non-TPM attestation — is refused at `/auth/register/verify`, no credential is stored, the invite is not burned, and the rejection is audited. The **acceptance** direction (a genuine TPM blob chaining to the root) can't be synthesized without Microsoft's private key; it rests on the physical-device registration above until a captured `attestationObject` is committed as a fixture.
+- **Real hardware keys work.** A Windows Hello TPM key (2026-11-03) and a YubiKey on Linux (2026-11-09) registered and logged in through the full gateway. Attestation pinning to the Microsoft TPM root was removed on 2026-11-09 to support every platform.
 - **Side channels remain.** The allowlist's explainer puts CPU, memory and socket-exhaustion channels out of scope, so a colluding page in the same browser could still receive data slowly. It also can't stop a user being tricked into copying data out.
 - **The feature is new.** It shipped in Chrome 152 according to the web-features data, though another write-up questions that. The header worked in 156 without a trial token, but the spec is still a Community Group draft, so run the test suite in CI against each browser release.
 

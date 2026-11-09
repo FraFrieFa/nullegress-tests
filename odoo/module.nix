@@ -1,4 +1,4 @@
-# NixOS module running Odoo 17 as a service with a local Postgres, for the
+# NixOS module running Odoo 19 as a service with a local Postgres, for the
 # NullEgress integration test (and as a reference for deploying the isolated
 # Odoo host). Odoo is the untrusted backend; it must have NO internet egress in
 # production (enforced at the host firewall on the Odoo machine).
@@ -42,13 +42,13 @@ in
       };
       script = ''
         if ! ${pkgs.postgresql}/bin/psql -lqt | cut -d'|' -f1 | grep -qw ${cfg.database}; then
-          ${odoo}/bin/odoo ${common} -d ${cfg.database} --init base,ne_bridge --stop-after-init --without-demo=false
+          ${odoo}/bin/odoo ${common} -d ${cfg.database} --init base,ne_bridge --stop-after-init --with-demo
         fi
       '';
     };
 
     systemd.services.odoo = {
-      description = "Odoo 17 (untrusted backend)";
+      description = "Odoo 19 (untrusted backend)";
       after = [ "odoo-init.service" ];
       requires = [ "odoo-init.service" ];
       wantedBy = [ "multi-user.target" ];

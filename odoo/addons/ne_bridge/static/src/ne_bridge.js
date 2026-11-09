@@ -1,3 +1,4 @@
+/** @odoo-module ignore **/
 /*
  * ne_bridge — the ONE Odoo-side adapter that makes Odoo run behind NullEgress.
  *
@@ -58,6 +59,24 @@
         removeEventListener: function () {},
     };
     try { Object.defineProperty(navigator, "serviceWorker", { value: inertSW, configurable: true }); } catch (e) {}
+
+    // IndexedDB.open throws synchronously on the opaque sandbox origin, which
+    // bypasses Odoo's own onerror fallback. Report the failure asynchronously
+    // instead so Odoo degrades to its no-cache path.
+    function failedRequest() {
+        var request = { result: undefined, error: new DOMException("IndexedDB is disabled under NullEgress", "SecurityError"), onsuccess: null, onerror: null, onupgradeneeded: null, onblocked: null };
+        setTimeout(function () {
+            if (typeof request.onerror === "function") { request.onerror({ target: request, type: "error" }); }
+        }, 0);
+        return request;
+    }
+    var inertIDB = {
+        open: failedRequest,
+        deleteDatabase: failedRequest,
+        databases: function () { return Promise.resolve([]); },
+        cmp: function (a, b) { return a < b ? -1 : a > b ? 1 : 0; },
+    };
+    try { Object.defineProperty(window, "indexedDB", { value: inertIDB, configurable: true, writable: true }); } catch (e) {}
 
     // Only same-origin, same-path requests belong on the NE channel; anything
     // else is a programming error (NE reaches exactly one backend).
@@ -247,4 +266,46 @@
     document.addEventListener("submit", function (event) {
         maybeIntercept(event, event.target);
     }, true);
+
+    // Images: CSP allows only data:/blob: images, so same-machine <img src> is
+    // fetched through NE and swapped for a blob URL.
+    var selfOrigin = new URL(window.location.href).origin;
+    var imageCache = new Map();
+    function imagePath(src) {
+        if (!src || /^(data:|blob:)/i.test(src)) { return null; }
+        var url;
+        try { url = new URL(src, window.location.href); } catch (e) { return null; }
+        return url.origin === selfOrigin ? url.pathname + url.search : null;
+    }
+    function loadImage(path) {
+        if (!imageCache.has(path)) {
+            imageCache.set(path, NE.get(path).then(function (reply) {
+                if (!reply.ok) { throw new Error("image " + reply.status); }
+                return URL.createObjectURL(reply.blob());
+            }).catch(function (err) {
+                imageCache.delete(path);
+                throw err;
+            }));
+        }
+        return imageCache.get(path);
+    }
+    function fixImage(img) {
+        var path = imagePath(img.getAttribute("src"));
+        if (!path) { return; }
+        loadImage(path).then(function (blobUrl) {
+            if (imagePath(img.getAttribute("src")) === path) { img.setAttribute("src", blobUrl); }
+        }, function () {});
+    }
+    function scan(node) {
+        if (node.nodeType !== 1) { return; }
+        if (node.tagName === "IMG") { fixImage(node); }
+        if (node.querySelectorAll) { node.querySelectorAll("img[src]").forEach(fixImage); }
+    }
+    new MutationObserver(function (records) {
+        records.forEach(function (record) {
+            if (record.type === "attributes" && record.target.tagName === "IMG") { fixImage(record.target); }
+            else { record.addedNodes.forEach(scan); }
+        });
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+    scan(document.documentElement);
 })();

@@ -36,7 +36,7 @@
 
       # Composed integration test: NullEgress isolating a REAL Odoo backend.
       # gateway node runs the NE module (from the core repo) pointed at the odoo
-      # node, which runs Odoo 17 + Postgres. Browserless assertions prove the
+      # node, which runs Odoo 19 + Postgres. Browserless assertions prove the
       # topology, the version gate, egress lockdown, and that NE reaches the real
       # Odoo login page. Run: nix build .#checks.x86_64-linux.odoo-integration
       checks.${system}.odoo-integration = pkgs.testers.runNixOSTest {
