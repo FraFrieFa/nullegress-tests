@@ -62,7 +62,7 @@ try {
   await page.waitForURL(/\/s\/odoo\//, { timeout: 15000 });
   console.log('signed in to the gateway');
 
-  // Odoo must render inside the isolated frame (proves the proxy + packPage +
+  // Odoo must render inside the isolated frame (proves the proxy + inlined bundles +
   // frame-shim handle real Odoo assets).
   const frame = page.frameLocator('#app');
   await frame.locator('input[name="login"], #login').first().waitFor({ timeout: 45000 });

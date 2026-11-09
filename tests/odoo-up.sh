@@ -32,7 +32,7 @@ echo $! > "$ODOO_RUN/odoo.pid"
 
 echo "[odoo-up] waiting for /web/login ..."
 for i in $(seq 1 60); do
-  if curl -fsS "http://127.0.0.1:$ODOO_PORT/web/login" 2>/dev/null | grep -qi odoo; then
+  if curl -fsS "http://127.0.0.1:$ODOO_PORT/web/login" -o "$ODOO_RUN/login.html" 2>/dev/null && grep -qi odoo "$ODOO_RUN/login.html"; then
     echo "[odoo-up] ready"; exit 0
   fi
   sleep 2

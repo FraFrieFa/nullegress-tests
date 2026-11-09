@@ -14,12 +14,12 @@ Browser
   <iframe sandbox="allow-scripts"> on its own origin
     Connection-Allowlist: ()
     Strict CSP + CSP sandbox
-    Frontend HTML with assets inlined, plus the wrapper
+    Frontend HTML (the app inlines its own assets), plus the wrapper
     |
 Gateway page -> gateway server -> that service's machine only
 ```
 
-The gateway fetches the service's HTML, inlines its scripts and styles, adds the shim and sets the headers. The frame has **no ambient network**: native `fetch`/`XMLHttpRequest`/`WebSocket`/form submits are blocked by CSP (`connect-src 'none'`, `form-action 'none'`) and the empty connection-allowlist. The **only** egress is `window.NE` — a generic authenticated reverse proxy the frontend calls on purpose (`NE.get/post/put/patch/delete(path[, body])`). NE knows nothing about the application: the frame supplies a method, a same-machine path and a body; the gateway picks the destination host, attaches `x-gateway-user`, strips credential/hop-by-hop headers and forwards to the one backend. An authenticated user may do whatever that backend allows; NE enforces no per-record authorization (that stays in the backend). The shim is not a security control: all enforcement sits in the headers and the gateway.
+The gateway fetches the service's HTML, adds the shim and sets the headers. The page must be self-contained (inline scripts and styles); for Odoo the ne_bridge addon inlines its asset bundles server-side and loads lazy bundles, fonts and images through `window.NE`. The frame has **no ambient network**: native `fetch`/`XMLHttpRequest`/`WebSocket`/form submits are blocked by CSP (`connect-src 'none'`, `form-action 'none'`) and the empty connection-allowlist. The **only** egress is `window.NE` — a generic authenticated reverse proxy the frontend calls on purpose (`NE.get/post/put/patch/delete(path[, body])`). NE knows nothing about the application: the frame supplies a method, a same-machine path and a body; the gateway picks the destination host, attaches `x-gateway-user`, strips credential/hop-by-hop headers and forwards to the one backend. An authenticated user may do whatever that backend allows; NE enforces no per-record authorization (that stays in the backend). The shim is not a security control: all enforcement sits in the headers and the gateway.
 
 This is a deliberate **block-all + explicit-API** design rather than transparent interception. Runtime frontend integrity is impossible (a malicious frontend can mutate itself, act, and restore a clean DOM before any check, all inside its own context), so security rests entirely on egress containment — which a small, explicit channel serves far better than an open-ended emulation of the whole web platform. A compromised frontend is harmless because it cannot exfiltrate and holds only the user's own privileges.
 

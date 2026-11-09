@@ -1,8 +1,8 @@
 # ne_bridge — the single, additive Odoo addon that lets stock Odoo run behind
-# NullEgress. It ships one JS file (pure network glue) that routes Odoo's
-# traffic through window.NE. No Python, no models, no core patch. Installing or
-# removing it changes nothing about Odoo's data or behaviour except WHICH
-# transport its network calls use. Prepended into both the backend (webclient)
+# NullEgress. NullEgress serves the page as-is, so the addon makes it
+# self-contained: an ir.qweb override inlines every t-call-assets bundle, and the
+# JS routes Odoo's traffic, lazy bundles, fonts and images through window.NE. No
+# models, no core patch, no change to Odoo's data. Prepended into both the backend (webclient)
 # and frontend (login page) asset bundles so it runs before Odoo captures the
 # window.fetch / window.XMLHttpRequest globals.
 {

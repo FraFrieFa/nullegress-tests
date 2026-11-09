@@ -13,6 +13,7 @@
  * All network still flows through window.NE, the single NullEgress egress channel.
  */
 import { browser } from "@web/core/browser/browser";
+import { assets } from "@web/core/assets";
 
 const NE = window.NE;
 if (NE) {
@@ -151,4 +152,14 @@ if (NE) {
         removeEventListener: function () {},
     };
     try { Object.defineProperty(navigator, "serviceWorker", { value: inertSW, configurable: true }); } catch (e) { /* non-configurable */ }
+
+    const loaded = new Map();
+    const once = (key, load) => {
+        if (!loaded.has(key)) {
+            loaded.set(key, load().catch((error) => { loaded.delete(key); throw error; }));
+        }
+        return loaded.get(key);
+    };
+    assets.loadJS = (url) => once("js:" + url, () => window.__neLoadJS(toPath(url)));
+    assets.loadCSS = (url, { targetDoc = document } = {}) => once("css:" + url, () => window.__neLoadCSS(toPath(url), targetDoc));
 }

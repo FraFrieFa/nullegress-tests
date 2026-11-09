@@ -230,7 +230,7 @@
             // A successful Odoo login replies with a redirect (typically 303 ->
             // /web). The frame cannot re-pack a page itself, so ask the trusted
             // shell to navigate the app to the redirect target, which re-runs the
-            // gateway GET -> fresh ticket -> packPage path. If login failed, Odoo
+            // gateway GET -> fresh ticket -> shim injection path. If login failed, Odoo
             // re-renders the login form (200) with Location absent, so we fall
             // back to /web and the gateway's redirect-follow lands back on login.
             var dest = (reply.headers && (reply.headers.location || reply.headers.Location)) || "/web";
@@ -308,4 +308,77 @@
         });
     }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
     scan(document.documentElement);
+    var cssUrl = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
+    var dataUriCache = new Map();
+    function toDataUri(path) {
+        if (!dataUriCache.has(path)) {
+            dataUriCache.set(path, NE.get(path).then(function (reply) {
+                if (!reply.ok) { throw new Error("asset " + reply.status); }
+                var bytes = new Uint8Array(reply.body);
+                var binary = "";
+                for (var i = 0; i < bytes.length; i += 0x8000) {
+                    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                }
+                var type = String(reply.headers["content-type"] || "application/octet-stream").split(";")[0];
+                return "data:" + type + ";base64," + btoa(binary);
+            }));
+        }
+        return dataUriCache.get(path);
+    }
+    function inlineCss(css, base) {
+        var paths = new Map();
+        css.replace(cssUrl, function (whole, ref) {
+            if (/^(data:|blob:|#)/i.test(ref)) { return whole; }
+            var url;
+            try { url = new URL(ref, new URL(base || "/", window.location.href)); } catch (e) { return whole; }
+            if (url.origin === selfOrigin) { paths.set(ref, url.pathname + url.search); }
+            return whole;
+        });
+        var refs = Array.from(paths.keys());
+        return Promise.all(refs.map(function (ref) {
+            return toDataUri(paths.get(ref)).catch(function () { return "data:,"; });
+        })).then(function (uris) {
+            var map = new Map(refs.map(function (ref, i) { return [ref, uris[i]]; }));
+            return css.replace(cssUrl, function (whole, ref) {
+                return map.has(ref) ? 'url("' + map.get(ref) + '")' : whole;
+            });
+        });
+    }
+    function fixStyle(style) {
+        if (style.__neInlined) { return; }
+        style.__neInlined = true;
+        var css = style.textContent;
+        if (!cssUrl.test(css)) { return; }
+        cssUrl.lastIndex = 0;
+        inlineCss(css).then(function (fixed) { style.textContent = fixed; });
+    }
+    document.querySelectorAll("style").forEach(fixStyle);
+    new MutationObserver(function (records) {
+        records.forEach(function (record) {
+            record.addedNodes.forEach(function (node) {
+                if (node.tagName === "STYLE") { fixStyle(node); }
+                else if (node.querySelectorAll) { node.querySelectorAll("style").forEach(fixStyle); }
+            });
+        });
+    }).observe(document.documentElement, { subtree: true, childList: true });
+
+    window.__neLoadJS = function (path) {
+        return NE.get(path).then(function (reply) {
+            if (!reply.ok) { throw new Error("script " + reply.status); }
+            var script = document.createElement("script");
+            script.textContent = reply.text();
+            document.head.appendChild(script);
+        });
+    };
+    window.__neLoadCSS = function (path, targetDoc) {
+        return NE.get(path).then(function (reply) {
+            if (!reply.ok) { throw new Error("stylesheet " + reply.status); }
+            return inlineCss(reply.text(), path);
+        }).then(function (css) {
+            var style = (targetDoc || document).createElement("style");
+            style.__neInlined = true;
+            style.textContent = css;
+            (targetDoc || document).head.appendChild(style);
+        });
+    };
 })();
