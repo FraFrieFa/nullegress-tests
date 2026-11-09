@@ -77,7 +77,6 @@ All tests run through `nix develop --command`.
   under, both a name lookup and a direct connect to the attacker **fail at the
   kernel**, adding zero new DNS queries. This converts "no request seen in the
   browser" into "no packet left the box".
-- `npm run test:e2e` registers a virtual authenticator, signs in, logs in to EspoCRM inside the isolation and creates a contact.
 - `npm run test:odoo` provisions **real Odoo 17 + Postgres** (via the Nix package in
   `odoo/`, with the `ne_bridge` addon), then runs the WebAuthn sign-in, logs in to
   Odoo through `ne_bridge` and loads the backend in the sandbox under Xvfb.

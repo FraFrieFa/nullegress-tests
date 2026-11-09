@@ -20,12 +20,9 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = [
           pkgs.nodejs
-          pkgs.php
-          pkgs.mariadb
           pkgs.postgresql
           pkgs.xvfb
           pkgs.bubblewrap
-          pkgs.unzip
         ];
         CHROME_PATH = "${pkgs.google-chrome}/bin/google-chrome-stable";
         EDGE_PATH = "${pkgs.microsoft-edge}/bin/microsoft-edge-stable";
@@ -39,7 +36,8 @@
       # node, which runs Odoo 19 + Postgres. Browserless assertions prove the
       # topology, the version gate, egress lockdown, and that NE reaches the real
       # Odoo login page. Run: nix build .#checks.x86_64-linux.odoo-integration
-      checks.${system}.odoo-integration = pkgs.testers.runNixOSTest {
+      checks.${system} = import ./vm/gateway-checks.nix { inherit pkgs nullegress; } // {
+      odoo-integration = pkgs.testers.runNixOSTest {
         name = "nullegress-odoo";
         nodes = {
           gateway = { ... }: {
@@ -49,7 +47,7 @@
               publicOrigin = "https://gateway";
               listenPort = 8000;
               allowedEgress = [ "192.168.1.0/24" ];
-              services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; };
+              services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
             };
             networking.firewall.allowedTCPPorts = [ 8000 ];
           };
@@ -69,17 +67,18 @@
           # Odoo's first-boot init (odoo-init) builds the DB; allow generous time.
           odoo.wait_for_unit("odoo.service", timeout=600)
           odoo.wait_for_open_port(8069, timeout=600)
-          odoo.wait_until_succeeds("curl -fsS http://localhost:8069/web/login | grep -qi odoo", timeout=600)
+          odoo.wait_until_succeeds("curl -fsS http://localhost:8069/web/login -o /tmp/login.html && grep -qi odoo /tmp/login.html", timeout=600)
 
           # NullEgress serves the login redirect for the odoo service.
           gateway.succeed("curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/s/odoo/ | grep -qx 302")
 
           # The gateway host can reach the REAL Odoo login page over the internal link.
-          gateway.succeed("curl -fsS http://odoo:8069/web/login | grep -qi odoo")
+          gateway.succeed("curl -fsS http://odoo:8069/web/login -o /tmp/login.html && grep -qi odoo /tmp/login.html")
 
           # Egress lockdown still enforced on the NE unit.
           gateway.succeed("systemctl show nullegress.service -p IPAddressDeny | grep -q '0.0.0.0/0'")
         '';
+      };
       };
     };
 }

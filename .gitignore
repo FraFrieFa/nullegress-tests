@@ -1,10 +1,6 @@
 node_modules
-crm/.db
-crm/.run
-crm/download
 results-gateway.json
 gateway/.data
-crm/app
 
 # odoo e2e
 /tmp-odoo
