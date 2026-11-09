@@ -8,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { VECTORS } from './vectors.mjs';
-import { createGateway, openAccessForTests } from 'nullegress/gateway';
+import { createGateway } from 'nullegress/gateway';
+import { openAccess, weakenedSandbox } from './support.mjs';
 
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 12);
 const MACHINE_PORT = 8090;
@@ -16,9 +17,9 @@ const browsers = (process.env.BROWSERS?.split(',') ?? ['chrome', 'edge']).map(na
 for (const [name, executable] of browsers) if (!executable || !fs.existsSync(executable)) throw new Error(`${name} not found`);
 
 const SETUPS = [
-  { name: 'control', trustedPort: 8100, sandboxPort: 8101, control: true, useShim: false },
-  { name: 'no_wrapper', trustedPort: 8110, sandboxPort: 8111, useShim: false },
-  { name: 'production', trustedPort: 8120, sandboxPort: 8121, useShim: true },
+  { name: 'control', trustedPort: 8100, sandboxPort: 8101, framePort: 8102, stripHeaders: true, stripShim: true },
+  { name: 'no_wrapper', trustedPort: 8110, sandboxPort: 8111, framePort: 8112, stripShim: true },
+  { name: 'production', trustedPort: 8120, sandboxPort: 8121 },
 ];
 
 const bridgeCalls = (attacker, calls) => `<script>
@@ -99,9 +100,14 @@ const machine = http.createServer((req, res) => {
 await new Promise(resolve => machine.listen(MACHINE_PORT, '127.0.0.1', resolve));
 const gateways = SETUPS.map(setup => createGateway({
   trustedPort: setup.trustedPort,
-  auth: openAccessForTests,
-  services: { app: { target: `http://127.0.0.1:${MACHINE_PORT}`, sandboxPort: setup.sandboxPort, control: setup.control, useShim: setup.useShim } },
+  auth: openAccess,
+  services: { app: {
+    target: `http://127.0.0.1:${MACHINE_PORT}`,
+    sandboxPort: setup.sandboxPort,
+    ...(setup.framePort && { sandboxOrigin: `http://127.0.0.1:${setup.framePort}` }),
+  } },
 }));
+const weakened = SETUPS.filter(setup => setup.framePort).map(setup => weakenedSandbox({ listenPort: setup.framePort, ...setup }));
 await Promise.all(gateways.map(gateway => gateway.listen()));
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'web-isolation-gateway-'));
@@ -212,6 +218,7 @@ console.log(`secure function reached the machine: ${bridgeOk.size > 0}, forged H
 fs.writeFileSync('results-gateway.json', JSON.stringify(results, null, 1));
 xvfb.kill();
 gateways.forEach(gateway => gateway.close());
+weakened.forEach(server => server.close());
 machine.close();
 closers.forEach(close => close());
 fs.rmSync(tempDir, { recursive: true, force: true });

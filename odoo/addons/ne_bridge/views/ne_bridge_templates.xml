@@ -35,4 +35,11 @@
             </script>
         </xpath>
     </template>
+    <template id="ne_frontend_layout" inherit_id="web.frontend_layout">
+        <xpath expr="//script[contains(., 'Intl.DateTimeFormat')]" position="replace">
+            <script type="text/javascript">
+                odoo.__session_info__ = <t t-out="json.dumps(request.env['ir.http'].get_frontend_session_info())"/>;
+            </script>
+        </xpath>
+    </template>
 </odoo>

@@ -28,7 +28,7 @@ cd ../nullegress-tests && nix develop --command npm install
 | `npm run test:auth` | Auth: WebAuthn, sessions, rate-limit, audit log | Playwright chromium |
 | `npm run test:gate` | Browser-version gate: 403 below Chromium 157, 200 at/above | none (HTTP only) |
 | `npm run test:odoo` | Real Odoo 19 behind NE: login, webclient, Discuss, zero egress | Chromium (`CHROME_PATH`) |
-| `nix build .#checks.x86_64-linux.<name>` | NixOS VM checks: `integration` (module boots, egress directives), `dns-egress` (no packet leaves the box), `odoo-integration` (real Odoo behind the module) | none |
+| `nix build .#checks.x86_64-linux.<name>` | NixOS VM checks: `integration` (module boots, egress directives), `dns-egress` (no packet leaves the box), `production` (TLS front, two hostnames, real browser: register, sign in, frame on the sandbox origin, zero egress), `odoo-integration` (real Odoo behind the module) | Chromium inside the VM (`production` only) |
 
 The functional/red-team suites run with `GW_MIN_CHROMIUM=0` so the version gate
 doesn't block their (pre-157) test browsers; `test:gate` runs the gate at its real

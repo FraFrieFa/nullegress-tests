@@ -3,7 +3,8 @@
 // into the backend, and response-header filtering out of it. No browser; fast.
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { createGateway, openAccessForTests } from 'nullegress/gateway';
+import { createGateway } from 'nullegress/gateway';
+import { openAccess } from './support.mjs';
 
 const TRUSTED = 39600, SANDBOX = 39601;
 
@@ -29,7 +30,7 @@ const backendPort = backend.address().port;
 
 const gw = createGateway({
   trustedPort: TRUSTED,
-  auth: openAccessForTests, // user = { userName: 'test', userId: 'test' }
+  auth: openAccess, // user = { userName: 'test', userId: 'test' }
   services: { demo: { target: `http://127.0.0.1:${backendPort}`, sandboxPort: SANDBOX } },
 });
 await gw.listen();

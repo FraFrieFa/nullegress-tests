@@ -28,17 +28,17 @@ const target = `http://127.0.0.1:${backend.address().port}`;
 const dbPath = `/tmp/ne-jar-${process.pid}.db`;
 fs.rmSync(dbPath, { force: true });
 const db = openDatabase(dbPath);
-const SID = 'test'; // openAccessForTests uses sessionId 'test'
+const SID = 'test'; // openAccess uses sessionId 'test'
 db.prepare('INSERT OR IGNORE INTO users (id, name, created) VALUES (?, ?, ?)').run('u', 'test', Date.now());
 db.prepare('INSERT OR REPLACE INTO sessions (hash, user_id, created, last_seen) VALUES (?, ?, ?, ?)').run(SID, 'u', Date.now(), Date.now());
 
-const { openAccessForTests } = await import('nullegress/gateway');
+const { openAccess } = await import('./support.mjs');
 
 const boot = () => {
   const gw = createGateway({
     trustedPort: TRUSTED,
     services: { demo: { target, sandboxPort: SANDBOX } },
-    auth: openAccessForTests,
+    auth: openAccess,
     jarStore: createJarStore(db),
   });
   return gw;

@@ -37,6 +37,7 @@
       # topology, the version gate, egress lockdown, and that NE reaches the real
       # Odoo login page. Run: nix build .#checks.x86_64-linux.odoo-integration
       checks.${system} = import ./vm/gateway-checks.nix { inherit pkgs nullegress; } // {
+      production = import ./vm/production.nix { inherit pkgs nullegress; };
       odoo-integration = pkgs.testers.runNixOSTest {
         name = "nullegress-odoo";
         nodes = {

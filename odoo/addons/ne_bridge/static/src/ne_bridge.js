@@ -78,6 +78,36 @@
     };
     try { Object.defineProperty(window, "indexedDB", { value: inertIDB, configurable: true, writable: true }); } catch (e) {}
 
+    const memoryStorage = () => {
+      const storage = {};
+      const hide = (name, value) => Object.defineProperty(storage, name, { value, enumerable: false });
+      hide('getItem', key => Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : null);
+      hide('setItem', (key, value) => { storage[key] = String(value); });
+      hide('removeItem', key => { delete storage[key]; });
+      hide('clear', () => Object.keys(storage).forEach(key => delete storage[key]));
+      hide('key', index => Object.keys(storage)[index] ?? null);
+      Object.defineProperty(storage, 'length', { get: () => Object.keys(storage).length, enumerable: false });
+      return storage;
+    };
+    const defineGlobal = (name, value) => Object.defineProperty(window, name, { value, configurable: true, writable: true });
+    defineGlobal('localStorage', memoryStorage());
+    defineGlobal('sessionStorage', memoryStorage());
+    defineGlobal('caches', undefined);
+
+    const cookies = new Map();
+    Object.defineProperty(document, 'cookie', {
+      configurable: true,
+      get: () => [...cookies].map(([name, value]) => `${name}=${value}`).join('; '),
+      set: value => {
+        const [pair, ...attributes] = String(value).split(';');
+        const split = pair.indexOf('=');
+        const name = pair.slice(0, split).trim();
+        const expired = attributes.some(attribute => /^\s*expires=/i.test(attribute) && Date.parse(attribute.split('=')[1]) < Date.now());
+        if (expired) cookies.delete(name);
+        else cookies.set(name, pair.slice(split + 1));
+      },
+    });
+
     // Only same-origin, same-path requests belong on the NE channel; anything
     // else is a programming error (NE reaches exactly one backend).
     function toPath(input) {
