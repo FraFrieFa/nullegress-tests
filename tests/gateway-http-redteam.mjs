@@ -3,8 +3,7 @@
 // into the backend, and response-header filtering out of it. No browser; fast.
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { createGateway } from 'nullegress/gateway';
-import { openAccess } from './support.mjs';
+import { openAccess, startGateway } from './support.mjs';
 
 const TRUSTED = 39600, SANDBOX = 39601;
 
@@ -28,12 +27,11 @@ const backend = http.createServer((req, res) => {
 await new Promise(r => backend.listen(0, '127.0.0.1', r));
 const backendPort = backend.address().port;
 
-const gw = createGateway({
+const gw = await startGateway({
   trustedPort: TRUSTED,
-  auth: openAccess, // user = { userName: 'test', userId: 'test' }
   services: { demo: { target: `http://127.0.0.1:${backendPort}`, sandboxPort: SANDBOX } },
 });
-await gw.listen();
+const { cookie } = openAccess(gw);
 
 let failed = 0;
 const check = (name, cond) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`); if (!cond) failed++; };
@@ -41,7 +39,7 @@ const check = (name, cond) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`)
 const trusted = p => `http://127.0.0.1:${TRUSTED}${p}`;
 const sandbox = p => `http://127.0.0.1:${SANDBOX}${p}`;
 const TICKET_PARAM = '__gw_ticket';
-const PATCHED = { 'sec-ch-ua': '"Chromium";v="999"' }; // satisfy the version gate
+const PATCHED = { cookie, 'sec-ch-ua': '"Chromium";v="999"' }; // satisfy the version gate
 
 // Mint a real ticket by loading the shell (authed, patched UA), then extract it.
 const mintTicket = async () => {
@@ -89,11 +87,11 @@ const mintTicket = async () => {
 // --- POST /gw request smuggling into the backend ---
 const gwPost = (reqObj, extra = {}) => fetch(trusted('/s/demo/gw'), {
   method: 'POST',
-  headers: { 'sec-fetch-site': 'same-origin', 'x-gw-request': Buffer.from(JSON.stringify(reqObj)).toString('base64'), ...extra },
+  headers: { cookie, 'sec-fetch-site': 'same-origin', 'x-gw-request': Buffer.from(JSON.stringify(reqObj)).toString('base64'), ...extra },
   body: '',
 });
 {
-  const noSFS = await fetch(trusted('/s/demo/gw'), { method: 'POST', headers: { 'x-gw-request': 'e30=' } });
+  const noSFS = await fetch(trusted('/s/demo/gw'), { method: 'POST', headers: { cookie, 'x-gw-request': 'e30=' } });
   check('POST without sec-fetch-site=same-origin is rejected (403)', noSFS.status === 403);
 
   const crossSite = await gwPost({ method: 'GET', path: '/x', headers: {} }, { 'sec-fetch-site': 'cross-site' });
@@ -137,6 +135,6 @@ const gwPost = (reqObj, extra = {}) => fetch(trusted('/s/demo/gw'), {
 }
 
 backend.close();
-gw.close();
+await gw.close();
 console.log(`\n${failed === 0 ? 'ALL PASS' : failed + ' FAILED'}`);
 process.exit(failed ? 1 : 0);

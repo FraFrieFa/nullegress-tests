@@ -8,8 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { VECTORS } from './vectors.mjs';
-import { createGateway } from 'nullegress/gateway';
-import { openAccess, weakenedSandbox } from './support.mjs';
+import { openAccess, startGateway, weakenedSandbox } from './support.mjs';
 
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 12);
 const MACHINE_PORT = 8090;
@@ -98,17 +97,16 @@ const machine = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/plain' }).end('probe');
 });
 await new Promise(resolve => machine.listen(MACHINE_PORT, '127.0.0.1', resolve));
-const gateways = SETUPS.map(setup => createGateway({
+const gateways = await Promise.all(SETUPS.map(setup => startGateway({
   trustedPort: setup.trustedPort,
-  auth: openAccess,
   services: { app: {
     target: `http://127.0.0.1:${MACHINE_PORT}`,
     sandboxPort: setup.sandboxPort,
     ...(setup.framePort && { sandboxOrigin: `http://127.0.0.1:${setup.framePort}` }),
   } },
-}));
+})));
+const sessions = gateways.map(openAccess);
 const weakened = SETUPS.filter(setup => setup.framePort).map(setup => weakenedSandbox({ listenPort: setup.framePort, ...setup }));
-await Promise.all(gateways.map(gateway => gateway.listen()));
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'web-isolation-gateway-'));
 const externalLog = path.join(tempDir, 'external.log');
@@ -149,6 +147,7 @@ const runBrowser = async ([name, realPath], b) => {
   });
   for (let s = 0; s < SETUPS.length; s++) {
     const context = await browser.newContext({ viewport: { width: 400, height: 400 } });
+    await context.addCookies([{ name: '__Host-gw_session', value: sessions[s].token, url: 'https://localhost', secure: true, httpOnly: true, sameSite: 'Strict' }]);
     const runProbe = a => withLimit((async () => {
       const page = await context.newPage();
       page.on('popup', popup => setTimeout(() => popup.close().catch(() => {}), 1300));
@@ -217,7 +216,7 @@ results.hung = hung;
 console.log(`secure function reached the machine: ${bridgeOk.size > 0}, forged Host headers: ${wrongHost.length}`);
 fs.writeFileSync('results-gateway.json', JSON.stringify(results, null, 1));
 xvfb.kill();
-gateways.forEach(gateway => gateway.close());
+await Promise.all(gateways.map(gateway => gateway.close()));
 weakened.forEach(server => server.close());
 machine.close();
 closers.forEach(close => close());

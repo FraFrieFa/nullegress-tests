@@ -8,24 +8,14 @@
 //   ODOO_PKG=... bash tests/odoo-up.sh
 //   xvfb-run -a node tests/odoo-e2e.mjs
 import { chromium } from 'playwright';
-import { createAdmin, createAuth, createJarStore, openDatabase } from 'nullegress/auth';
-import { createGateway } from 'nullegress/gateway';
+import { startGateway } from './support.mjs';
 
 const TARGET = process.env.TARGET ?? 'http://127.0.0.1:8069';
 const TRUSTED = 8300, SANDBOX = 8301;
 const ORIGIN = `http://localhost:${TRUSTED}`;
 
-const db = openDatabase(':memory:');
-const invite = createAdmin(db, ORIGIN).invite('alice', ['odoo']);
-const gateway = createGateway({
-  services: { odoo: { target: TARGET, sandboxPort: SANDBOX } },
-  trustedPort: TRUSTED,
-  // Test hooks: accept Playwright's virtual authenticator; the pre-157 test
-  // browser would otherwise be blocked by the version gate.
-  auth: createAuth({ db, origin: ORIGIN }),
-  jarStore: createJarStore(db),
-});
-await gateway.listen();
+const gateway = await startGateway({ services: { odoo: { target: TARGET, sandboxPort: SANDBOX } }, trustedPort: TRUSTED, origin: ORIGIN });
+const invite = gateway.invite('alice', ['odoo']);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: false });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -148,6 +138,6 @@ console.log(`requests outside the isolation: ${outside.length}`);
 for (const u of [...new Set(outside)].slice(0, 20)) console.log(`  LEAK ${u.slice(0, 160)}`);
 console.log(`page errors: ${errors.length}`);
 await browser.close();
-gateway.close();
+await gateway.close();
 console.log(code === 0 ? 'PASS: Odoo rendered in isolation, zero egress' : 'FAIL');
 process.exit(code);

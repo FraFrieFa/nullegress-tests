@@ -6,3 +6,4 @@ gateway/.data
 /tmp-odoo
 result
 *.png
+__pycache__/

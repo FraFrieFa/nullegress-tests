@@ -17,7 +17,6 @@
   },
   "license": "ISC",
   "dependencies": {
-    "nullegress": "file:../nullegress",
     "playwright": "^1.59.1"
   }
 }

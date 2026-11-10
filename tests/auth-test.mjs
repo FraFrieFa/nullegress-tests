@@ -1,7 +1,6 @@
 import http from 'node:http';
 import { chromium } from 'playwright';
-import { createAdmin, createAuth, createJarStore, openDatabase } from 'nullegress/auth';
-import { createGateway } from 'nullegress/gateway';
+import { exitCode, startGateway } from './support.mjs';
 
 const seenUsers = [];
 const machine = http.createServer((req, res) => {
@@ -19,20 +18,21 @@ console.log('PHISH_COOKIE ' + (() => { try { return document.cookie; } catch (er
 });
 await new Promise(resolve => machine.listen(8390, '127.0.0.1', resolve));
 
-const start = async (trustedPort, sandboxPorts, options) => {
-  const db = openDatabase(':memory:');
-  const origin = `http://localhost:${trustedPort}`;
-  const gateway = createGateway({
+const start = async (trustedPort, sandboxPorts, rateLimit) => {
+  const gateway = await startGateway({
     trustedPort,
     services: { a: { target: 'http://127.0.0.1:8390', sandboxPort: sandboxPorts[0] }, b: { target: 'http://127.0.0.1:8390', sandboxPort: sandboxPorts[1] } },
-    auth: createAuth({ db, origin, ...options }),
-    jarStore: createJarStore(db),
+    env: { GW_RATE_LIMIT: String(rateLimit) },
   });
-  await gateway.listen();
-  return { db, origin, gateway, admin: createAdmin(db, origin) };
+  const admin = {
+    invite: gateway.invite,
+    revokeCredential: id => gateway.admin('revoke-credential', id),
+    disableUser: name => gateway.admin('disable', name),
+  };
+  return { db: gateway.db, origin: gateway.origin, gateway, admin };
 };
 
-const virtual = await start(8310, [8311, 8312], { rateLimit: 100000 });
+const virtual = await start(8310, [8311, 8312], 100000);
 const results = [];
 const test = async (name, work) => {
   try {
@@ -181,6 +181,19 @@ await test('an idle session expires', async () => {
 await test('a synced passkey is refused at registration', async () => {
   const user = await newUser({ defaultBackupEligibility: true, defaultBackupState: true });
   assert(!await accept(user.page, virtual.admin.invite('synced', ['a'])), 'synced credential registered');
+  const row = virtual.db.prepare("SELECT detail FROM audit WHERE event = 'register.rejected' AND detail LIKE 'synced%'").get();
+  assert(row, 'not refused for being synced');
+  await user.context.close();
+});
+await test('a credential that becomes synced cannot log in', async () => {
+  const user = await newUser();
+  assert(await accept(user.page, virtual.admin.invite('drifter', ['a'])), 'registration failed');
+  const { credentials } = await user.cdp.send('WebAuthn.getCredentials', { authenticatorId: user.authenticatorId });
+  await user.cdp.send('WebAuthn.setCredentialProperties', { authenticatorId: user.authenticatorId, credentialId: credentials[0].credentialId, backupEligibility: true, backupState: true });
+  await signIn(user.page, virtual.origin);
+  assert(user.page.url().includes('/login'), 'synced credential signed in');
+  const why = virtual.db.prepare("SELECT detail FROM audit WHERE event = 'login.rejected' ORDER BY at DESC").get();
+  assert(/synced|backup/.test(why?.detail), JSON.stringify(why));
   await user.context.close();
 });
 await test('an authenticator without user verification is refused', async () => {
@@ -190,7 +203,7 @@ await test('an authenticator without user verification is refused', async () => 
 });
 await test('a revoked credential cannot log in and loses its sessions', async () => {
   await signIn(alice.page, virtual.origin);
-  const { id } = virtual.db.prepare('SELECT id FROM credentials').get();
+  const { id } = virtual.db.prepare("SELECT c.id FROM credentials c JOIN users u ON u.id = c.user_id WHERE u.name = 'alice'").get();
   virtual.admin.revokeCredential(id);
   await alice.page.goto(`${virtual.origin}/s/a/`);
   assert(alice.page.url().includes('/login'), 'session survived');
@@ -207,28 +220,27 @@ await test('a disabled user loses access', async () => {
   await user.context.close();
 });
 await test('events reach the audit log', async () => {
-  const events = new Set(createAdmin(virtual.db, virtual.origin).audit(500).map(row => row.event));
+  const events = new Set(virtual.db.prepare('SELECT event FROM audit ORDER BY at DESC LIMIT 500').all().map(row => row.event));
   for (const event of ['invite.created', 'invite.bad_code', 'register.ok', 'register.rejected', 'login.ok', 'login.rejected', 'logout', 'credential.revoked', 'user.disabled']) assert(events.has(event), `missing ${event}`);
 });
 
 await test('login attempts are rate limited', async () => {
-  const limited = await start(8330, [8331, 8332], { rateLimit: 3 });
+  const limited = await start(8330, [8331, 8332], 3);
   const statuses = [];
   for (let attempt = 0; attempt < 5; attempt++) {
     const response = await fetch(`${limited.origin}/auth/login/options`, { method: 'POST', headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }, body: '{}' });
     statuses.push(response.status);
   }
-  limited.gateway.close();
+  await limited.gateway.close();
   assert(statuses.join() === '200,200,200,429,429', statuses.join());
 });
 await test('production refuses a non-https public origin', async () => {
-  let refused = false;
-  try { createAuth({ db: openDatabase(':memory:'), origin: 'http://gateway.example' }); } catch { refused = true; }
-  assert(refused, 'accepted plain http');
+  const code = await exitCode({ PUBLIC_ORIGIN: 'http://gateway.example', SERVICES: '{}' });
+  assert(code !== 0, 'accepted plain http');
 });
 
 await browser.close();
-virtual.gateway.close();
+await virtual.gateway.close();
 machine.close();
 const failed = results.filter(result => !result).length;
 console.log(`\n${results.length} tests, ${failed} failed`);

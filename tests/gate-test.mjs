@@ -3,19 +3,18 @@
 // Isolation depends on the Chromium 157 fix for the preconnect-during-nav leak
 // (156 leaks, 157 does not); the gate fails closed below 157.
 import assert from 'node:assert/strict';
-import { createGateway } from 'nullegress/gateway';
-import { openAccess } from './support.mjs';
+import { openAccess, startGateway } from './support.mjs';
 
 const MIN = 157; // gate runs at its default here (this script does NOT set GW_MIN_CHROMIUM)
-const gw = createGateway({
+const gw = await startGateway({
   trustedPort: 39500,
-  auth: openAccess,
   services: { demo: { target: 'http://127.0.0.1:1', sandboxPort: 39501 } },
+  env: { GW_MIN_CHROMIUM: String(MIN) },
 });
-await gw.listen();
+const { cookie } = openAccess(gw);
 
 const fetchShell = secChUa => fetch('http://127.0.0.1:39500/s/demo/', {
-  headers: secChUa ? { 'sec-ch-ua': secChUa } : {},
+  headers: secChUa ? { cookie, 'sec-ch-ua': secChUa } : { cookie },
 });
 
 const cases = [
@@ -39,6 +38,6 @@ for (const [label, ua, expect] of cases) {
   if (!ok) failed++;
 }
 
-gw.close();
+await gw.close();
 console.log(`\n${cases.length} checks, ${failed} failed (gate min = ${MIN})`);
 process.exit(failed ? 1 : 0);
