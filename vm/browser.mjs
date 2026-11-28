@@ -74,6 +74,7 @@ await until(() => evaluate(`!document.querySelector('#done').hidden`), 'registra
 check('device registered over https', true);
 
 await send('Page.navigate', { url: `${PUBLIC}/s/odoo/` });
+await until(() => evaluate(`location.pathname === '/login' && document.readyState === 'complete'`), 'login page');
 await click('#login');
 await until(() => evaluate(`location.pathname === '/s/odoo/' && !!document.querySelector('#app')`), 'shell after login');
 check('signed in and shell served from the public origin', true);
