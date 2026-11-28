@@ -23,14 +23,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1794252155,
-        "narHash": "sha256-dCIDb1nDQeu/IPOM6PlZeEAZ5DeAk+l2lW9jnmLtm38=",
-        "path": "/home/fabius/nullegress",
-        "type": "path"
+        "lastModified": 1795905313,
+        "narHash": "sha256-7NQbkcu347hnNRLzNB0x7t8WlbbRkNlyV1rNTA1CLSo=",
+        "owner": "FraFrieFa",
+        "repo": "nullegress",
+        "rev": "56fd9cfbf43fe889bd855c4e9730189d90be632c",
+        "type": "github"
       },
       "original": {
-        "path": "/home/fabius/nullegress",
-        "type": "path"
+        "owner": "FraFrieFa",
+        "repo": "nullegress",
+        "type": "github"
       }
     },
     "root": {
