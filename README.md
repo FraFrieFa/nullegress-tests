@@ -30,6 +30,10 @@ cd ../nullegress-tests && nix develop --command npm install
 | `npm run test:odoo` | Real Odoo 19 behind NE: login, webclient, Discuss, zero egress | Chromium (`CHROME_PATH`) |
 | `nix build .#checks.x86_64-linux.<name>` | NixOS VM checks: `integration` (module boots, egress directives), `dns-egress` (no packet leaves the box), `production` (TLS front, two hostnames, real browser: register, sign in, frame on the sandbox origin, zero egress), `odoo-integration` (real Odoo behind the module) | Chromium inside the VM (`production` only) |
 
+The flake takes the gateway from `github:FraFrieFa/nullegress`. To test a local
+checkout instead, add `--override-input nullegress git+file://$PWD/../nullegress`
+to `nix develop` and `nix build`.
+
 The functional/red-team suites run with `GW_MIN_CHROMIUM=0` so the version gate
 doesn't block their (pre-157) test browsers; `test:gate` runs the gate at its real
 default to assert it.

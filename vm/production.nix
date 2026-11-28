@@ -18,14 +18,14 @@ in
 pkgs.testers.runNixOSTest {
   name = "nullegress-production";
   nodes = {
-    gateway = { ... }: {
+    gateway = { nodes, ... }: {
       imports = [ nullegress.nixosModules.default ];
       services.nullegress = {
         enable = true;
         publicOrigin = "https://apps.test";
         listenPort = 8000;
         allowedEgress = [ "192.168.1.0/24" ];
-        services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; sandboxOrigin = "https://odoo.sandbox.test"; };
+        services.odoo = { target = "http://${nodes.odoo.networking.primaryIPAddress}:8069"; sandboxPort = 8001; sandboxOrigin = "https://odoo.sandbox.test"; };
       };
       systemd.services.nullegress.environment.GW_MIN_CHROMIUM = toString (pkgs.lib.versions.major pkgs.chromium.version);
       services.nginx = {

@@ -23,7 +23,7 @@ The gateway fetches the service's HTML, adds the shim and sets the headers. The 
 
 This is a deliberate **block-all + explicit-API** design rather than transparent interception. Runtime frontend integrity is impossible (a malicious frontend can mutate itself, act, and restore a clean DOM before any check, all inside its own context), so security rests entirely on egress containment — which a small, explicit channel serves far better than an open-ended emulation of the whole web platform. A compromised frontend is harmless because it cannot exfiltrate and holds only the user's own privileges.
 
-Collaborating backends opt in at their network chokepoint. For Odoo this is a single additive addon, `ne_bridge` (no core patch): it points Odoo's `browser.fetch`/`XMLHttpRequest` indirection at `window.NE`, routes the native login-form POST through NE, makes `SharedWorker`/`Worker`/`navigator.serviceWorker` inert (the bus/PWA can't run on the opaque sandbox origin), and drops one eager pre-bundle `fetch()` from the webclient bootstrap. Real Odoo 17 then renders and runs fully in isolation with zero egress (`odoo-isolated-backend.png`).
+Collaborating backends opt in at their network chokepoint. For Odoo this is a single additive addon, `ne_bridge` (no core patch): it points Odoo's `browser.fetch`/`XMLHttpRequest` indirection at `window.NE`, routes the native login-form POST through NE, makes `SharedWorker`/`Worker`/`navigator.serviceWorker` inert (the bus/PWA can't run on the opaque sandbox origin), and drops one eager pre-bundle `fetch()` from the webclient bootstrap. Real Odoo 19 then renders and runs fully in isolation with zero egress.
 
 ## Design rules
 
@@ -40,7 +40,7 @@ Keep CSP and the sandbox as well, since Chromium describes this feature as one l
 
 Any platform. Each user registers a device-bound WebAuthn key (Windows Hello, a Mac's Touch ID, or a hardware security key such as a YubiKey), and the gateway stores only the public key.
 
-1. An admin runs `npm run admin -- invite <user> <service,service>`, then sends the link and the confirmation code through two different channels. The invite is single-use, expires after 15 minutes and is burned after 5 wrong codes.
+1. An admin runs `nullegress-admin invite <user> <service,service>`, then sends the link and the confirmation code through two different channels. The invite is single-use, expires after 15 minutes and is burned after 5 wrong codes.
 2. The user opens the link on the trusted gateway origin, enters the code and confirms on their authenticator.
 3. The gateway accepts any key that is user-verified and device-bound (backup-eligible and backed-up flags both 0), so synced passkeys are refused. No attestation is requested: the flags are the authenticator's claim, and enrollment control rests on the two-channel invite.
 4. Login signs a single-use challenge valid for 60 seconds. The session is an `HttpOnly`, `Secure`, `SameSite=Strict` cookie with a 15-minute idle limit and a 12-hour maximum, stored only as a hash.
@@ -77,11 +77,11 @@ All tests run through `nix develop --command`.
   under, both a name lookup and a direct connect to the attacker **fail at the
   kernel**, adding zero new DNS queries. This converts "no request seen in the
   browser" into "no packet left the box".
-- `npm run test:odoo` provisions **real Odoo 17 + Postgres** (via the Nix package in
+- `npm run test:odoo` provisions **real Odoo 19 + Postgres** (via the Nix package in
   `odoo/`, with the `ne_bridge` addon), then runs the WebAuthn sign-in, logs in to
   Odoo through `ne_bridge` and loads the backend in the sandbox under Xvfb.
   **Result: the full Odoo backend (navbar, systray, Apps action) renders and runs
-  inside the isolation with zero egress** (`odoo-isolated-backend.png`). There is
+  inside the isolation with zero egress**. There is
   also a browserless two-node VM check:
   `nix build .#checks.x86_64-linux.odoo-integration` (gateway + real Odoo).
 
@@ -99,7 +99,7 @@ All tests run through `nix develop --command`.
   the data channel and the frame navigation, so the logged-in page renders.
 - **Chat (Discuss) works, minus live push.** Discuss loads and a message can be
   sent and rendered — it rides ordinary RPC through `window.NE` like the rest of
-  Odoo (`test:odoo` installs `mail` and exercises this; `odoo-isolated-discuss.png`).
+  Odoo (`test:odoo` installs `mail` and exercises this).
   What is missing is **real-time delivery**: Odoo pushes new messages over the bus
   (a SharedWorker longpoll), which is inert under isolation, so incoming messages
   are not pushed — a reload/poll is needed to see others' replies. Sending,

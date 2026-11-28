@@ -2,10 +2,9 @@
   description = "NullEgress test kit: red-team harness and sample backends";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  # The gateway under test. Dev-only testkit: the two repos live side by side.
-  # Absolute path because a git-tracked flake copies itself to the store, which
-  # breaks a relative "../nullegress" input. Adjust if your checkout differs.
-  inputs.nullegress.url = "git+file:///home/fabius/nullegress";
+  # The gateway under test. To test a local checkout, pass
+  # --override-input nullegress git+file:///path/to/nullegress
+  inputs.nullegress.url = "github:FraFrieFa/nullegress";
   inputs.nullegress.inputs.nixpkgs.follows = "nixpkgs";
 
   outputs = { nixpkgs, nullegress, ... }:
@@ -41,14 +40,14 @@
       odoo-integration = pkgs.testers.runNixOSTest {
         name = "nullegress-odoo";
         nodes = {
-          gateway = { ... }: {
+          gateway = { nodes, ... }: {
             imports = [ nullegress.nixosModules.default ];
             services.nullegress = {
               enable = true;
               publicOrigin = "https://gateway";
               listenPort = 8000;
               allowedEgress = [ "192.168.1.0/24" ];
-              services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
+              services.odoo = { target = "http://${nodes.odoo.networking.primaryIPAddress}:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
             };
             networking.firewall.allowedTCPPorts = [ 8000 ];
           };

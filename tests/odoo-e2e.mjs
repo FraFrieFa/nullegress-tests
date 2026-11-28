@@ -137,6 +137,7 @@ try {
 console.log(`requests outside the isolation: ${outside.length}`);
 for (const u of [...new Set(outside)].slice(0, 20)) console.log(`  LEAK ${u.slice(0, 160)}`);
 console.log(`page errors: ${errors.length}`);
+for (const error of errors) console.log(`  ${error}`);
 await browser.close();
 await gateway.close();
 console.log(code === 0 ? 'PASS: Odoo rendered in isolation, zero egress' : 'FAIL');

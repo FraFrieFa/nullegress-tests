@@ -8,14 +8,14 @@
   integration = pkgs.testers.runNixOSTest {
     name = "nullegress-integration";
     nodes = {
-      gateway = { ... }: {
+      gateway = { nodes, ... }: {
         imports = [ nullegress.nixosModules.default ];
         services.nullegress = {
           enable = true;
           publicOrigin = "https://gateway"; # WebAuthn RP origin must be https; the service still listens on http at listenPort locally
           listenPort = 8000;
           allowedEgress = [ "192.168.1.0/24" ]; # the test subnet (the Odoo host in production)
-          services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
+          services.odoo = { target = "http://${nodes.odoo.networking.primaryIPAddress}:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
         };
         networking.firewall.allowedTCPPorts = [ 8000 ];
       };
@@ -36,17 +36,18 @@
       odoo.wait_for_open_port(8069)
 
       # Unknown service -> 404; known service, unauthenticated -> 302 to login.
-      gateway.succeed("curl -sf -o /dev/null -w '%{http_code}' http://localhost:8000/s/nope/ | grep -qx 404 || curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/s/nope/ | grep -qx 404")
+      gateway.succeed("curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/s/nope/ | grep -qx 404")
       gateway.succeed("curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/s/odoo/ | grep -qx 302")
 
       # Internal link works: the gateway host can reach the isolated backend.
       gateway.succeed("curl -s http://odoo:8069/ | grep -q ODOO-SECRET-DATA")
 
       # Egress lockdown is enforced on the service unit. systemd expands
-      # "any" to 0.0.0.0/0 ::/0 and "localhost" to 127.0.0.0/8 ::1/128.
+      # "any" to 0.0.0.0/0 ::/0; loopback is allowed only as 127.0.0.1 and ::1.
       gateway.succeed("systemctl show nullegress.service -p IPAddressDeny | grep -q '0.0.0.0/0'")
       gateway.succeed("systemctl show nullegress.service -p IPAddressAllow | grep -q '192.168.1.0/24'")
-      gateway.succeed("systemctl show nullegress.service -p IPAddressAllow | grep -q '127.0.0.0/8'")
+      gateway.succeed("systemctl show nullegress.service -p IPAddressAllow | grep -q '127.0.0.1/32'")
+      gateway.succeed("systemctl show nullegress.service -p IPAddressAllow | grep -q '::1/128'")
 
       # The service runs unprivileged and hardened.
       gateway.succeed("systemctl show nullegress.service -p DynamicUser | grep -qi yes")
@@ -100,7 +101,7 @@
       # The gateway is on BOTH vlans: vlan 1 (to the backend, allowed) and vlan 2
       # (to the attacker, denied). This lets the positive control actually reach
       # the attacker while the egress policy still denies it for restricted runs.
-      gateway = { pkgs, ... }: {
+      gateway = { pkgs, nodes, ... }: {
         imports = [ nullegress.nixosModules.default ];
         virtualisation.vlans = [ 1 2 ];
         services.nullegress = {
@@ -108,7 +109,7 @@
           publicOrigin = "https://gateway";
           listenPort = 8000;
           allowedEgress = [ "192.168.1.0/24" ]; # backend vlan only; attacker (192.168.2.x) excluded
-          services.odoo = { target = "http://odoo:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
+          services.odoo = { target = "http://${nodes.odoo.networking.primaryIPAddress}:8069"; sandboxPort = 8001; sandboxOrigin = "https://sandbox.gateway"; };
         };
         environment.systemPackages = [ pkgs.curl pkgs.dnsutils ];
       };
@@ -141,7 +142,7 @@
       # The gateway can route to the attacker at the IP layer (positive control
       # proves this); only the egress policy denies it for restricted runs.
       gateway.succeed(f"ping -c1 -W2 {attacker_ip}")
-      policy = ("-p IPAddressDeny=any -p IPAddressAllow=localhost "
+      policy = ("-p IPAddressDeny=any -p IPAddressAllow=127.0.0.1/32 -p IPAddressAllow=::1/128 "
                 "-p IPAddressAllow=192.168.1.0/24 -p DynamicUser=yes")
 
       def exfil_queries():
