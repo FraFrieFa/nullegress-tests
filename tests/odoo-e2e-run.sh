@@ -21,9 +21,7 @@ Xvfb "$DISP" -screen 0 1280x900x24 >"$ODOO_RUN/xvfb.log" 2>&1 &
 XVFB_PID=$!
 trap 'kill $XVFB_PID 2>/dev/null; cleanup' EXIT
 sleep 1
-# Disable the version gate for the e2e (test browser is Chrome 156 < 157). Must
-# be set before node starts: the gate reads it at module load.
-DISPLAY="$DISP" GW_MIN_CHROMIUM=0 node tests/odoo-e2e.mjs
+DISPLAY="$DISP" node tests/odoo-e2e.mjs
 rc=$?
 echo "=== e2e exit: $rc ==="
 exit $rc

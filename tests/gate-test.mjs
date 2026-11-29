@@ -1,15 +1,10 @@
-// Asserts the browser-version gate: NullEgress fails closed (HTTP 403, no app
-// frame, no ticket) unless Sec-CH-UA reports Chromium >= GW_MIN_CHROMIUM.
-// Isolation depends on the Chromium 157 fix for the preconnect-during-nav leak
-// (156 leaks, 157 does not); the gate fails closed below 157.
 import assert from 'node:assert/strict';
 import { openAccess, startGateway } from './support.mjs';
 
-const MIN = 157; // gate runs at its default here (this script does NOT set GW_MIN_CHROMIUM)
+const MIN = 157;
 const gw = await startGateway({
   trustedPort: 39500,
   services: { demo: { target: 'http://127.0.0.1:1', sandboxPort: 39501 } },
-  env: { GW_MIN_CHROMIUM: String(MIN) },
 });
 const { cookie } = openAccess(gw);
 
@@ -18,9 +13,9 @@ const fetchShell = secChUa => fetch('http://127.0.0.1:39500/s/demo/', {
 });
 
 const cases = [
-  ['Chromium 156 (unpatched)', '"Chromium";v="156", "Not=A?Brand";v="24"', 403],
-  ['Chrome 157 (patched)', '"Chromium";v="157", "Google Chrome";v="157"', 200],
-  ['Edge 158 (patched)', '"Microsoft Edge";v="158", "Chromium";v="158"', 200],
+  ['Chromium 156 (below the gate)', '"Chromium";v="156", "Not=A?Brand";v="24"', 403],
+  ['Chrome 157 (at the gate)', '"Chromium";v="157", "Google Chrome";v="157"', 200],
+  ['Edge 158', '"Microsoft Edge";v="158", "Chromium";v="158"', 200],
   ['Chrome 200 (future)', '"Chromium";v="200", "Google Chrome";v="200"', 200],
   ['no Sec-CH-UA (non-Chromium)', null, 403],
   ['GREASE only', '"Not.A/Brand";v="99"', 403],

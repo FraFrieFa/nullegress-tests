@@ -2,7 +2,7 @@
 
 **Serve the untrusted frontend from a dedicated sandbox origin with `Connection-Allowlist: ()`, and support only current Chrome and Edge.** The frontend runs normal JavaScript in the DOM, and its only way out is one secure function that calls the trusted gateway. A compromised frontend can skip that function, but then it can't communicate at all.
 
-**Every probe is blocked on supported browsers.** Chromium 156 has one bug: a `<link rel="preconnect">` added by script while the frame navigates opens a TCP connection (and off loopback a DNS lookup) to an attacker-chosen host. Chromium 157 fixes it, so the boundary is **156 leaks, 157 is clean** (verified 2026-11-03 against Chrome for Testing 157.0.8092.0 with a positive egress control firing in the permissive setup, and against Edge Dev 158), and the gateway **fails closed below 157**: the shell handler returns HTTP 403 with no ticket and no app frame when `Sec-CH-UA` reports a Chromium brand under `GW_MIN_CHROMIUM` (default 157) or no Chromium brand at all (`test:gate`, 6/6). While stable Chrome and Edge are 156, the default gate admits only Chrome and Edge 157+ channels; lower `GW_MIN_CHROMIUM` only if you accept the preconnect leak. The isolated setup blocked every other probe.
+**Every probe is blocked on supported browsers.** On stable Chrome and Edge 158 (2026-11-28) the isolated setup blocks every probe. The gateway refuses older browsers: the shell handler returns HTTP 403 with no ticket and no app frame when `Sec-CH-UA` reports a Chromium brand below `GW_MIN_CHROMIUM` or no Chromium brand at all (`test:gate`, 6/6).
 
 ## Architecture
 
@@ -34,7 +34,7 @@ Collaborating backends opt in at their network chokepoint. For Odoo this is a si
 5. **Treat the machine as hostile.** Replace its security headers, never follow its redirects, keep its cookies in the gateway and never give it gateway credentials.
 6. **Refuse to run on unsupported browsers.** Firefox and WebKit ignore the header and leaked through WebRTC. Enforce the browser requirement through device management, because user agent checks can be spoofed.
 
-Keep CSP and the sandbox as well, since Chromium describes this feature as one layer of defense. Once it's stable, add the `connectionallowlist` iframe attribute, which refuses to load a frame that doesn't meet the requirement. It's in origin trial for Chrome 156–159.
+Keep CSP and the sandbox as well, since Chromium describes this feature as one layer of defense. Once it's stable, add the `connectionallowlist` iframe attribute, which refuses to load a frame that doesn't meet the requirement.
 
 ## Registration and login
 
@@ -51,21 +51,16 @@ The sandbox origin must stay on an unrelated domain. Each frame load needs a sin
 
 All tests run through `nix develop --command`.
 
-- `npm test` runs 110 probes against the browser setup alone. See `results.json`.
-  Latest sweep (Chrome 156 + Edge 156, 2026-11-03): the empty connection-allowlist
-  (`allowlist_permissive`) blocks **all 110 vectors** — zero leaks. The only leak in
-  the stricter `isolated` setup is the `preconnect-navigation` channel, a Chromium
-  bug fixed in 157 (the gate blocks <157). The 21 channels added this round (Cache
-  API, WASM streaming, JS FontFace, CSS mask/border-image/list-style/content/
-  shape-outside, picture/video/audio source, credentialless iframe, no-cors/sync
-  XHR, keepalive fetch, SVG xlink) are all blocked.
+- `npm test` runs the probes against the browser setup alone. See `results.json`.
+  Latest sweep (Chrome 158 + Edge 158, 2026-11-28): zero leaks in both
+  `allowlist_permissive` and `isolated`.
 - `npm run test:gateway` runs those probes plus attacks on the secure function and hostile machine responses through the real gateway, with and without the wrapper. See `results-gateway.json`.
 - `npm run test:auth` tests registration, login, sessions, tickets, access and revocation.
 - `npm run test:http` is a browserless red-team of the gateway's own surface:
   ticket forgery/replay/cross-service, path/service-name validation, request
   smuggling (`x-gateway-user`/Host/Cookie/CRLF/bad method/`//host`), and response
   `Set-Cookie` filtering. 19 checks, all pass.
-- `npm run test:gate` asserts the browser-version gate (403 below Chromium 157).
+- `npm run test:gate` asserts the browser-version gate (403 below `GW_MIN_CHROMIUM`).
 - `npm run test:jar` proves backend logins survive a gateway **process restart**
   (the per-session cookie jar is persisted to the auth DB and rehydrated) and that
   deleting a session cascade-deletes its jar.
@@ -119,7 +114,7 @@ All tests run through `nix develop --command`.
 - **Gateway scope.** The gateway proxies HTTP; front it with a reverse proxy or load balancer for TLS. The per-(session, service) cookie jar is persisted to the auth DB, survives a gateway restart and is cascade-deleted with its session (`test:jar`). In-frame `localStorage`/`sessionStorage` lives in memory and resets on a frame reload.
 - **Real hardware keys work.** A Windows Hello TPM key (2026-11-03) and a YubiKey on Linux (2026-11-09) registered and logged in through the full gateway. Since 2026-11-09 the gateway accepts every platform's authenticator.
 - **Side channels remain.** The allowlist's explainer puts CPU, memory and socket-exhaustion channels out of scope, so a colluding page in the same browser could receive data slowly. A user can also be tricked into copying data out.
-- **The feature is new.** The web-features data lists it as shipped in Chrome 152, and one write-up disputes that. The header works in 156 without a trial token, and the spec is a Community Group draft, so run the test suite in CI against each browser release.
+- **The feature is new.** The web-features data lists it as shipped in Chrome 152, and one write-up disputes that. The header works without a trial token, and the spec is a Community Group draft, so run the test suite in CI against each browser release.
 
 ## Sources
 
