@@ -36,13 +36,26 @@ const signIn = async name => {
   await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true } });
   const invite = gateway.invite(name, ['odoo']);
   await page.goto(invite.link);
-  await page.locator('#code').fill(invite.code);
-  await page.locator('#accept').click();
+  await page.locator('#code').pressSequentially(`${invite.code.slice(0, 5).toLowerCase()} ${invite.code.slice(5)}`);
+  if (name === 'alice') {
+    check('invite page shows the user and service', await page.locator('#name').textContent() === 'alice' && await page.locator('#services').textContent() === 'odoo');
+    check('confirmation code is normalised while typing', await page.locator('#code').inputValue() === invite.code, await page.locator('#code').inputValue());
+  }
+  await page.locator('#code').press('Enter');
   await page.locator('#done').waitFor({ timeout: 15000 });
+  if (name === 'alice') {
+    check('after registering, Sign in leads to the service', (await page.locator('#continue').getAttribute('href')) === '/login?next=%2Fs%2Fodoo%2F');
+  }
   await page.goto(`${ORIGIN}/login`);
   await page.locator('#login').click();
   await page.waitForURL(/\/s\/odoo\//, { timeout: 15000 });
+  if (name === 'alice') check('signing in from the bare /login page lands in the service', true);
   return { page, frame: page.frameLocator('#app') };
+};
+const gatewayStatus = page => page.evaluate(() => fetch('/s/odoo/gw', { method: 'POST', headers: { 'x-gw-request': btoa(JSON.stringify({ method: 'GET', path: '/web/login', headers: {} })) } }).then(r => r.status));
+const openUserMenu = async frame => {
+  await frame.locator('.o_user_menu button, .o_user_menu .dropdown-toggle').first().click();
+  await frame.locator('.dropdown-menu .dropdown-item').first().waitFor({ timeout: 10000 });
 };
 const backendUser = async frame => {
   await frame.locator('.o_main_navbar').first().waitFor({ timeout: 60000 });
@@ -72,11 +85,29 @@ try {
   check('alice switched to demo', await sessionUser(alice.page) === 'demo', await sessionUser(alice.page));
   await alice.page.screenshot({ path: 'odoo-sso-alice.png' }).catch(() => {});
 
+  await openUserMenu(alice.frame);
+  await alice.frame.getByText('Log out', { exact: true }).click();
+  await alice.page.waitForURL(/\/login$/, { timeout: 15000 });
+  check('Odoo Log out signs out of NullEgress', await gatewayStatus(alice.page) === 401);
+
+  await alice.page.goto(`${ORIGIN}/s/odoo/`);
+  await alice.page.waitForURL(/\/login\?next=/, { timeout: 15000 });
+  await alice.page.locator('#login').click();
+  await alice.page.waitForURL(/\/s\/odoo\/$/, { timeout: 15000 });
+  await picker.first().waitFor({ timeout: 45000 });
+  check('a deep link survives sign-in and the new NE session starts a new Odoo sign-in', true);
+  await alice.frame.locator('form[action="/ne/login"] button', { hasText: 'admin' }).first().click();
+  await backendUser(alice.frame);
+
+  await alice.page.locator('#bar').hover();
+  await alice.page.locator('#logout').click();
+  await alice.page.waitForURL(/\/login$/, { timeout: 15000 });
+  check('the gateway Sign out button signs out', await gatewayStatus(alice.page) === 401);
+
   const bob = await signIn('bob');
   await backendUser(bob.frame);
   check('bob (single account) lands in the backend as demo directly', await sessionUser(bob.page) === 'demo', await sessionUser(bob.page));
-  await bob.frame.locator('.o_user_menu button, .o_user_menu .dropdown-toggle').first().click();
-  await bob.frame.locator('.dropdown-menu .dropdown-item').first().waitFor({ timeout: 10000 });
+  await openUserMenu(bob.frame);
   check('bob has no Switch account entry', await bob.frame.getByText('Switch account').count() === 0);
 
   const carol = await signIn('carol');
