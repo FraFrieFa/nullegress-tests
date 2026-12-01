@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795910412,
-        "narHash": "sha256-KdbhuQLZh+sZV+4jS2OFwYiHImYcFHXQy4hb8cqz6PA=",
+        "lastModified": 1796137670,
+        "narHash": "sha256-yWZQSqqev4TH8qCO3WsEaPY+7QkGJtKHa+7ITR061cs=",
         "owner": "FraFrieFa",
         "repo": "nullegress",
-        "rev": "477af3896e779ee9f6772228195fc158714406d7",
+        "rev": "d9c8171794bb3c654d052442adfad19489fe818d",
         "type": "github"
       },
       "original": {
@@ -43,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796126403,
-        "narHash": "sha256-dBwHqVOwyDhYYuSZp08aJaeszkd/lEvAu77qmSTsoLk=",
+        "lastModified": 1796137670,
+        "narHash": "sha256-PGItsJYFRXrM1igM4InASxA7MNAp/5h4kocm/5/n8bM=",
         "owner": "FraFrieFa",
         "repo": "odoo-ne-bridge",
-        "rev": "fe183a77bdb71c4d57ca096714d0ad602565ffb7",
+        "rev": "96724f667dc879cb21659d23e6e2becae47f8d23",
         "type": "github"
       },
       "original": {
