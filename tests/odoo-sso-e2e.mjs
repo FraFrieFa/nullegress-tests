@@ -39,7 +39,7 @@ const signIn = async name => {
   await page.locator('#code').fill(invite.code);
   await page.locator('#accept').click();
   await page.locator('#done').waitFor({ timeout: 15000 });
-  await page.goto(`${ORIGIN}/s/odoo/?app=${encodeURIComponent('/web/login')}`);
+  await page.goto(`${ORIGIN}/login`);
   await page.locator('#login').click();
   await page.waitForURL(/\/s\/odoo\//, { timeout: 15000 });
   return { page, frame: page.frameLocator('#app') };
