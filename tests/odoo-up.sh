@@ -19,11 +19,13 @@ createuser -h "$SOCK" -U postgres -s odoo
 ADDONS="${NE_BRIDGE_ADDONS:?enter the dev shell (nix develop)},$ODOO_PKG/libexec/odoo/addons,$ODOO_PKG/libexec/odoo/odoo/addons"
 # db_maxconn is raised because the webclient boot fires many requests in
 # parallel through NE; the dev default (64) is exhausted during boot.
-COMMON="--addons-path=$ADDONS --data-dir=$DATA --db_host=$SOCK --db_user=odoo --no-database-list --db_maxconn=200"
+COMMON="${ODOO_CONF:+-c $ODOO_CONF }--addons-path=$ADDONS --data-dir=$DATA --db_host=$SOCK --db_user=odoo --no-database-list --db_maxconn=200"
 
 # mail is installed so the e2e can exercise Odoo's chat (Discuss) in isolation.
 echo "[odoo-up] init db (base + mail + ne_bridge + demo)..."
 "$ODOO_PKG/bin/odoo" $COMMON -d odoo --init base,mail,ne_bridge --stop-after-init --with-demo >"$ODOO_RUN/init.log" 2>&1
+
+if [ -n "${ODOO_SETUP_SQL:-}" ]; then psql -h "$SOCK" -U odoo -d odoo -qc "$ODOO_SETUP_SQL"; fi
 
 echo "[odoo-up] start odoo on :$ODOO_PORT ..."
 "$ODOO_PKG/bin/odoo" $COMMON -d odoo --http-port="$ODOO_PORT" --http-interface=127.0.0.1 >"$ODOO_RUN/odoo.log" 2>&1 &

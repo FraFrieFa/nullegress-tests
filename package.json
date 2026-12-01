@@ -14,6 +14,7 @@
     "test:http": "node tests/gateway-http-redteam.mjs",
     "test:jar": "node tests/jar-persist-test.mjs",
     "test:hardening": "node tests/hardening-test.mjs",
+    "test:odoo-sso": "ODOO_PKG=$(nix build .#packages.x86_64-linux.odoo --no-link --print-out-paths) bash tests/odoo-sso-run.sh",
     "test:odoo": "ODOO_PKG=$(nix build .#packages.x86_64-linux.odoo --no-link --print-out-paths) bash tests/odoo-e2e-run.sh"
   },
   "license": "ISC",
