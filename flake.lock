@@ -43,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796125569,
-        "narHash": "sha256-/rRfwyVCtaf0lb9zFJwvt1NS6D9bICQrqiblpyW8mWE=",
+        "lastModified": 1796126403,
+        "narHash": "sha256-dBwHqVOwyDhYYuSZp08aJaeszkd/lEvAu77qmSTsoLk=",
         "owner": "FraFrieFa",
         "repo": "odoo-ne-bridge",
-        "rev": "085c85e490fa578696a800bf29f758118ba15c9d",
+        "rev": "fe183a77bdb71c4d57ca096714d0ad602565ffb7",
         "type": "github"
       },
       "original": {
