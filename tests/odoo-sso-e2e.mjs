@@ -16,9 +16,11 @@ const direct = async headers => {
 };
 const ts = Math.floor(Date.now() / 1000);
 let r = await direct({ 'x-gateway-user': 'alice' });
-check('forged x-gateway-user without assertion gets the password form', r.status === 200, `${r.status}`);
+check('forged x-gateway-user without assertion is refused', r.status === 403, `${r.status}`);
 r = await direct({ 'x-gateway-user': 'alice', 'x-gateway-assertion': `v1.${ts}.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA` });
-check('forged assertion signature gets the password form', r.status === 200, `${r.status}`);
+check('forged assertion signature is refused', r.status === 403, `${r.status}`);
+const passwordForm = await fetch(`${TARGET}/web/login?password_login=1`).then(async res => ({ status: res.status, body: await res.text() }));
+check('no password form even with password_login=1', passwordForm.status === 403 && !passwordForm.body.includes('name="password"'), `${passwordForm.status}`);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: false });
 const allowed = [`${ORIGIN}/`, `http://127.0.0.1:${SANDBOX}/`, `http://localhost:${SANDBOX}/`];
@@ -111,8 +113,8 @@ try {
   check('bob has no Switch account entry', await bob.frame.getByText('Switch account').count() === 0);
 
   const carol = await signIn('carol');
-  await carol.frame.locator('input[name="password"]').first().waitFor({ timeout: 45000 });
-  check('carol (no mapping) gets the normal password login', true);
+  await carol.frame.getByText('is not linked to an Odoo account').first().waitFor({ timeout: 45000 });
+  check('carol (no mapping) is told her NullEgress user is not linked', await carol.frame.locator('input[name="password"]').count() === 0);
 } catch (error) {
   console.error(String(error).slice(0, 800));
   code = 1;

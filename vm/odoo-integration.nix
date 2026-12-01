@@ -71,12 +71,12 @@ pkgs.testers.runNixOSTest {
     gateway.wait_for_unit("nullegress.service")
     gateway.wait_for_open_port(8000)
     odoo.wait_for_unit("odoo.service", timeout=900)
-    odoo.wait_until_succeeds("curl -fsS -o /tmp/login.html http://10.100.0.2:8069/web/login && grep -qi odoo /tmp/login.html", timeout=900)
+    odoo.wait_until_succeeds("curl -sS -o /tmp/login.html http://10.100.0.2:8069/web/login && grep -qi nullegress /tmp/login.html", timeout=900)
 
     with subtest("Odoo listens only inside the tunnel"):
-        odoo.fail("curl -fsS --max-time 5 http://127.0.0.1:8069/web/login")
-        gateway.fail("curl -fsS --max-time 5 http://odoo:8069/web/login")
-        gateway.succeed("curl -fsS --max-time 10 -o /tmp/login.html http://10.100.0.2:8069/web/login && grep -qi odoo /tmp/login.html")
+        odoo.fail("curl -sS --max-time 5 http://127.0.0.1:8069/web/login")
+        gateway.fail("curl -sS --max-time 5 http://odoo:8069/web/login")
+        gateway.succeed("curl -sS --max-time 10 -o /tmp/login.html http://10.100.0.2:8069/web/login && grep -qi nullegress /tmp/login.html")
 
     with subtest("NullEgress may reach only the tunnel peer"):
         gateway.succeed("systemctl show nullegress.service -p IPAddressDeny | grep -q '0.0.0.0/0'")
@@ -106,6 +106,16 @@ pkgs.testers.runNixOSTest {
     def signed_in(**kw):
         call("POST", "/web/session/get_session_info", data=info, **kw)
         return gateway.succeed("grep -c '\"uid\": *[0-9]' /tmp/body || true").strip() != "0"
+
+    with subtest("NullEgress is the only way in"):
+        status, _ = call("GET", "/web/login?password_login=1", jar="/tmp/jar-pw", assertion="")
+        assert status.startswith("403"), status
+        gateway.fail("grep -q 'name=\"password\"' /tmp/body")
+        login = '{"jsonrpc":"2.0","method":"call","params":{"service":"common","method":"login","args":["odoo","admin","admin"]}}'
+        gateway.succeed(f"curl -s -H 'content-type: application/json' --data {shlex.quote(login)} http://10.100.0.2:8069/jsonrpc | grep -q '\"result\": false'")
+        for path in ("/web/signup", "/web/reset_password"):
+            status, _ = call("GET", path, jar="/tmp/jar-pw", assertion="")
+            assert status.startswith("404"), f"{path} {status}"
 
     with subtest("a signed assertion signs alice in without a password"):
         status, used = call("GET", "/ne/login")

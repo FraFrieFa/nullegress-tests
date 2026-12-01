@@ -25,7 +25,7 @@ Run the npm commands below inside `nix develop`, or prefix each with `nix develo
 | `npm run test:jar` | Backend logins survive a gateway restart | none (HTTP only) |
 | `npm run test:hardening` | Cookie path/expiry handling, error pages, rate limit | none (HTTP only) |
 | `npm run test:gate` | Browser-version gate: 403 below `GW_MIN_CHROMIUM`, 200 at/above | none (HTTP only) |
-| `npm run test:odoo-sso` | Single sign-on into real Odoo 19: account picker, switching, single-account and unmapped users, forged headers, zero egress | Chromium (`CHROME_PATH`) |
+| `npm run test:odoo-sso` | Single sign-on into real Odoo 19: account picker, switching, single-account users, unmapped users and forged headers refused (no password login), zero egress | Chromium (`CHROME_PATH`) |
 | `npm run test:odoo` | Real Odoo 19 behind NE: login, webclient, Discuss, zero egress | Chromium (`CHROME_PATH`) |
 | `nix build .#checks.x86_64-linux.<name>` | NixOS VM checks: `integration` (module boots, egress directives), `dns-egress` (kernel drops every packet to the attacker), `production` (TLS front, two hostnames, real browser: register, sign in, frame on the sandbox origin, zero egress), `odoo-integration` (real Odoo behind the module over WireGuard; Odoo reachable only through the tunnel; sign-in assertion replay, forgery and session binding) | Chromium inside the VM (`production` only) |
 
