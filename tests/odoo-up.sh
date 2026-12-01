@@ -16,8 +16,7 @@ initdb -D "$PGDATA" -U postgres --auth=trust >/dev/null 2>&1
 pg_ctl -D "$PGDATA" -l "$ODOO_RUN/pg.log" -o "-k $SOCK -h '' -c max_connections=300" -w start
 createuser -h "$SOCK" -U postgres -s odoo
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
-ADDONS="$REPO/odoo/addons,$ODOO_PKG/libexec/odoo/addons,$ODOO_PKG/libexec/odoo/odoo/addons"
+ADDONS="${NE_BRIDGE_ADDONS:?enter the dev shell (nix develop)},$ODOO_PKG/libexec/odoo/addons,$ODOO_PKG/libexec/odoo/odoo/addons"
 # db_maxconn is raised because the webclient boot fires many requests in
 # parallel through NE; the dev default (64) is exhausted during boot.
 COMMON="--addons-path=$ADDONS --data-dir=$DATA --db_host=$SOCK --db_user=odoo --no-database-list --db_maxconn=200"

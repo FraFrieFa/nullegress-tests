@@ -2,20 +2,17 @@
 
 Red-team harness, attack corpus and sample backends for [NullEgress](https://github.com/FraFrieFa/nullegress). The gateway repo holds only the shipped code; this repo holds the tooling that tests it.
 
-The npm suites drive the gateway binary from a sibling checkout (`../nullegress/target/release/nullegress`, override with `NULLEGRESS_BIN`):
-
-```
-~/nullegress           # the gateway
-~/nullegress-tests     # this testkit
-```
+The flake locks the gateway source and provides its Nix-built binary to the test shell. The npm suites use that binary and the matching frame shim source.
 
 ## Setup
 
 ```sh
-git clone https://github.com/FraFrieFa/nullegress
-cd nullegress          && nix develop --command cargo build --release
-cd ../nullegress-tests && nix develop --command npm install
+git clone https://github.com/FraFrieFa/nullegress-tests
+cd nullegress-tests
+nix develop --command npm ci
 ```
+
+Run the npm commands below inside `nix develop`, or prefix each with `nix develop --command`.
 
 ## Tests
 
@@ -31,7 +28,7 @@ cd ../nullegress-tests && nix develop --command npm install
 | `npm run test:odoo` | Real Odoo 19 behind NE: login, webclient, Discuss, zero egress | Chromium (`CHROME_PATH`) |
 | `nix build .#checks.x86_64-linux.<name>` | NixOS VM checks: `integration` (module boots, egress directives), `dns-egress` (kernel drops every packet to the attacker), `production` (TLS front, two hostnames, real browser: register, sign in, frame on the sandbox origin, zero egress), `odoo-integration` (real Odoo behind the module) | Chromium inside the VM (`production` only) |
 
-The flake takes the gateway from `github:FraFrieFa/nullegress`. To test a local checkout, add `--override-input nullegress git+file://$PWD/../nullegress` to `nix develop` and `nix build`.
+The flake takes the gateway from `github:FraFrieFa/nullegress`. To test a local checkout, add `--override-input nullegress git+file:///absolute/path/to/nullegress` to `nix develop` or `nix build`. The override supplies both the binary and shim source.
 
 Every suite runs stable Chrome and Edge from nixpkgs with the gate at its default.
 

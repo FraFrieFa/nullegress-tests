@@ -5,10 +5,15 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
 
-const ROOT = fileURLToPath(new URL('../../nullegress/', import.meta.url));
-export const BIN = process.env.NULLEGRESS_BIN ?? path.join(ROOT, 'target/release/nullegress');
+const SOURCE = process.env.NULLEGRESS_SOURCE;
+export const BIN = process.env.NULLEGRESS_BIN;
+if (!SOURCE || !BIN) {
+  throw new Error('NULLEGRESS_SOURCE and NULLEGRESS_BIN are required; run the suite with nix develop --command npm run <suite>');
+}
+if (!fs.existsSync(BIN) || !fs.existsSync(path.join(SOURCE, 'src/frame-shim.js'))) {
+  throw new Error('The gateway binary or source is missing from the Nix shell');
+}
 
 const children = new Set();
 process.on('exit', () => children.forEach(child => child.kill()));
@@ -52,7 +57,7 @@ export const openAccess = gateway => {
   return { token, sessionId, cookie: `__Host-gw_session=${token}` };
 };
 
-const shim = fs.readFileSync(path.join(ROOT, 'src/frame-shim.js'), 'utf8');
+const shim = fs.readFileSync(path.join(SOURCE, 'src/frame-shim.js'), 'utf8');
 const injectedShim = `<script>${shim.replace(/<\/script/gi, '<\\/script')}</script>`;
 
 export const weakenedSandbox = ({ listenPort, sandboxPort, stripHeaders = false, stripShim = false }) => http.createServer((req, res) => {

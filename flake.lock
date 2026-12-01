@@ -36,10 +36,31 @@
         "type": "github"
       }
     },
+    "odoo-ne-bridge": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796125569,
+        "narHash": "sha256-/rRfwyVCtaf0lb9zFJwvt1NS6D9bICQrqiblpyW8mWE=",
+        "owner": "FraFrieFa",
+        "repo": "odoo-ne-bridge",
+        "rev": "085c85e490fa578696a800bf29f758118ba15c9d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "FraFrieFa",
+        "repo": "odoo-ne-bridge",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
-        "nullegress": "nullegress"
+        "nullegress": "nullegress",
+        "odoo-ne-bridge": "odoo-ne-bridge"
       }
     }
   },

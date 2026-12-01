@@ -1,6 +1,6 @@
 # NullEgress: isolating untrusted frontends from the internet
 
-**Serve the untrusted frontend from a dedicated sandbox origin with `Connection-Allowlist: ()`, and support only current Chrome and Edge.** The frontend runs normal JavaScript in the DOM, and its only way out is one secure function that calls the trusted gateway. A compromised frontend can skip that function, but then it can't communicate at all.
+**Serve the untrusted frontend from a dedicated sandbox origin with `Connection-Allowlist: ()`, and support only current Chrome and Edge.** The frontend runs normal JavaScript in the DOM. It cannot make direct browser network connections; it can ask the trusted gateway to call its configured backend.
 
 **Every probe is blocked on supported browsers.** On stable Chrome and Edge 158 (2026-11-28) the isolated setup blocks every probe. The gateway refuses older browsers: the shell handler returns HTTP 403 with no ticket and no app frame when `Sec-CH-UA` reports a Chromium brand below `GW_MIN_CHROMIUM` or no Chromium brand at all (`test:gate`, 6/6).
 
@@ -21,7 +21,7 @@ Gateway page -> gateway server -> that service's machine only
 
 The gateway fetches the service's HTML, adds the shim and sets the headers. The page must be self-contained (inline scripts and styles); for Odoo the ne_bridge addon inlines its asset bundles server-side and loads lazy bundles, fonts and images through `window.NE`. The frame has **no ambient network**: native `fetch`/`XMLHttpRequest`/`WebSocket`/form submits are blocked by CSP (`connect-src 'none'`, `form-action 'none'`) and the empty connection-allowlist. The **only** egress is `window.NE` — a generic authenticated reverse proxy the frontend calls on purpose (`NE.get/post/put/patch/delete(path[, body])`). NE is application-agnostic: the frame supplies a method, a same-machine path and a body; the gateway picks the destination host, attaches `x-gateway-user`, strips credential/hop-by-hop headers and forwards to the one backend. An authenticated user may do whatever that backend allows; per-record authorization stays in the backend. The shim is a convenience: all enforcement sits in the headers and the gateway.
 
-This is a **block-all + explicit-API** design. A frontend can always rewrite itself (act, then restore a clean DOM before any check, all inside its own context), so security rests entirely on egress containment, and one small explicit channel is easy to contain. A compromised frontend is harmless because it cannot exfiltrate and holds only the user's own privileges.
+This is a **block-all + explicit-API** design. A frontend can always rewrite itself (act, then restore a clean DOM before any check, all inside its own context), so direct browser egress containment rests on the headers and the gateway. A compromised frontend can still use the user's backend privileges through `window.NE`; this design does not constrain what that backend does with the requests it receives.
 
 Collaborating backends opt in at their network chokepoint. For Odoo this is a single additive addon, `ne_bridge`, on stock Odoo: it points Odoo's `browser.fetch`/`XMLHttpRequest` indirection at `window.NE`, routes the native login-form POST through NE, makes `SharedWorker`/`Worker`/`navigator.serviceWorker` inert (the bus/PWA can't run on the opaque sandbox origin), and drops one eager pre-bundle `fetch()` from the webclient bootstrap. Real Odoo 19 then renders and runs fully in isolation with zero egress.
 
@@ -72,8 +72,8 @@ All tests run through `nix develop --command`.
   under, both a name lookup and a direct connect to the attacker **fail at the
   kernel**, adding zero new DNS queries. This converts "no request seen in the
   browser" into "no packet left the box".
-- `npm run test:odoo` provisions **real Odoo 19 + Postgres** (via the Nix package in
-  `odoo/`, with the `ne_bridge` addon), then runs the WebAuthn sign-in, logs in to
+- `npm run test:odoo` provisions **real Odoo 19 + Postgres** (via the Nix package from
+  [odoo-ne-bridge](https://github.com/FraFrieFa/odoo-ne-bridge), with the `ne_bridge` addon), then runs the WebAuthn sign-in, logs in to
   Odoo through `ne_bridge` and loads the backend in the sandbox under Xvfb.
   **Result: the full Odoo backend (navbar, systray, Apps action) renders and runs
   inside the isolation with zero egress**. The browserless two-node VM check is
@@ -103,7 +103,7 @@ All tests run through `nix develop --command`.
   this is the Discuss real-time delivery above), service workers / PWA install
   (inert), and images via `<img src=http…>` (CSP-blocked; app icons show as
   placeholders). Data and actions are unaffected.
-- **Cost:** one additive Odoo addon (`odoo/addons/ne_bridge`) and
+- **Cost:** one additive Odoo addon (`ne_bridge`, in [odoo-ne-bridge](https://github.com/FraFrieFa/odoo-ne-bridge)) and
   one raised dev setting (`db_maxconn`, because the webclient boot fans out many
   requests through NE at once). Odoo itself stays stock and upgrade-clean.
 

@@ -6,18 +6,22 @@
   # --override-input nullegress git+file:///path/to/nullegress
   inputs.nullegress.url = "github:FraFrieFa/nullegress";
   inputs.nullegress.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.odoo-ne-bridge.url = "github:FraFrieFa/odoo-ne-bridge";
+  inputs.odoo-ne-bridge.inputs.nixpkgs.follows = "nixpkgs";
 
-  outputs = { nixpkgs, nullegress, ... }:
+  outputs = { nixpkgs, nullegress, odoo-ne-bridge, ... }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
       };
+      gateway = nullegress.packages.${system}.default;
     in
     {
       devShells.${system}.default = pkgs.mkShell {
         packages = [
+          gateway
           pkgs.nodejs
           pkgs.postgresql
           pkgs.xvfb
@@ -25,10 +29,13 @@
         ];
         CHROME_PATH = "${pkgs.google-chrome}/bin/google-chrome-stable";
         EDGE_PATH = "${pkgs.microsoft-edge}/bin/microsoft-edge-stable";
+        NULLEGRESS_BIN = "${gateway}/bin/nullegress";
+        NULLEGRESS_SOURCE = nullegress.outPath;
+        NE_BRIDGE_ADDONS = "${odoo-ne-bridge}/addons";
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
       };
 
-      packages.${system}.odoo = import ./odoo/package.nix { inherit pkgs; };
+      packages.${system}.odoo = import "${odoo-ne-bridge}/package.nix" { inherit pkgs; };
 
       # Composed integration test: NullEgress isolating a REAL Odoo backend.
       # gateway node runs the NE module (from the core repo) pointed at the odoo
@@ -52,7 +59,7 @@
             networking.firewall.allowedTCPPorts = [ 8000 ];
           };
           odoo = { ... }: {
-            imports = [ ./odoo/module.nix ];
+            imports = [ odoo-ne-bridge.nixosModules.default ];
             services.odoo-test.enable = true;
             # Odoo's first-boot DB init is heavy; give the VM room.
             virtualisation.memorySize = 2048;
